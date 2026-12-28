@@ -301,6 +301,7 @@ function nearbyEvent(event){
 }
 function render(){
   const english=root.TrialumI18n?.language?.()==='en';
+  const tx=(mk,en)=>english?en:mk;
   const betaBuild=betaTestBuild();
   const label=state.online?(english?'Connected to the Friends server':'Поврзано со серверот за пријатели'):(state.enabled?(state.identity?(english?'The server is currently unavailable':'Серверот моментално е недостапен'):(english?'Connect to the Friends server voluntarily':'Поврзи се доброволно со серверот за пријатели')):(english?'The online server is not configured for this version':'Онлајн серверот не е конфигуриран за оваа верзија'));
   let html='<section class="social-hub"><div class="social-header"><span class="social-icon">🤝</span><div><h2>'+(english?'Friends':'Пријатели')+'</h2><p class="small subtle">'+safe(label)+'</p></div></div>';
@@ -313,20 +314,20 @@ function render(){
     return html+'</section>';
   }
   if(!socialAccessAllowed()){
-    html+='<div class="card"><h3>🔒 Социјалните функции се заклучени</h3><p class="desc">За онлајн социјални функции Google Play мора да сподели возрастна група 18+. Изворот може да е самопријавена возраст; тоа не е независна проверка на идентитет. Не бараме датум на раѓање, Google е-пошта или документ. Детски управуван, помлад, одбиен или непознат профил останува офлајн. Ако сигналот не е достапен, основната игра продолжува офлајн.</p>'+
-      '<button class="primary" data-do="socialAgeCheck"'+(state.ageStatus==='checking'?' disabled':'')+'>🛡️ Провери возраст со Google Play</button>'+
-      '<p class="small subtle">Статус: '+safe(state.ageStatus==='checking'?'Се проверува…':state.ageStatus==='adult_signal'?'Google Play пријавува возраст 18+':'Возрастниот сигнал не е достапен')+'</p>'+
-      (credential?'<p class="small">Постоен социјален профил е сочуван, но не се поврзува додека проверката не дозволи пристап.</p>':'')+'</div>';
-    if(state.error)html+='<div class="notice social-warning" role="status">'+safe(state.error)+'</div>';
-    html+='<div class="btn-line"><button data-do="socialConsentDisable">Исклучи социјални услуги на овој уред</button></div>';
+    html+='<div class="card"><h3>🔒 '+tx('Социјалните функции се заклучени','Social features are locked')+'</h3><p class="desc">'+tx('За онлајн социјални функции Google Play мора да сподели возрастна група 18+. Изворот може да е самопријавена возраст; тоа не е независна проверка на идентитет. Не бараме датум на раѓање, Google е-пошта или документ. Детски управуван, помлад, одбиен или непознат профил останува офлајн. Ако сигналот не е достапен, основната игра продолжува офлајн.','For online social features, Google Play must share an age range of 18+. The signal may be based on self-reported age and is not an independent identity check. We do not request a date of birth, Google email or identity document. Child-managed, underage, declined or unknown profiles remain offline. If the signal is unavailable, the core game remains available offline.')+'</p>'+
+      '<button class="primary" data-do="socialAgeCheck"'+(state.ageStatus==='checking'?' disabled':'')+'>🛡️ '+tx('Провери возраст со Google Play','Check age with Google Play')+'</button>'+
+      '<p class="small subtle">'+tx('Статус:','Status:')+' '+safe(state.ageStatus==='checking'?tx('Се проверува…','Checking…'):state.ageStatus==='adult_signal'?tx('Google Play пријавува возраст 18+','Google Play reports an age of 18 or older'):tx('Возрастниот сигнал не е достапен','Age signal is unavailable'))+'</p>'+
+      (credential?'<p class="small">'+tx('Постоен социјален профил е сочуван, но не се поврзува додека проверката не дозволи пристап.','Your existing social profile is preserved but will not connect until the check allows access.')+'</p>':'')+'</div>';
+    if(state.error)html+='<div class="notice social-warning" role="status">'+safe(root.TrialumI18n?.t?.(state.error)||state.error)+'</div>';
+    html+='<div class="btn-line"><button data-do="socialConsentDisable">'+tx('Исклучи социјални услуги на овој уред','Turn off social services on this device')+'</button></div>';
     return html+'</section>';
   }
-  if(state.error)html+='<div class="notice social-warning" role="status">'+safe(state.error)+'</div>';
-  if(!state.enabled){html+='<div class="notice">🔒 Заедничките пријателства ќе бидат достапни кога ќе се поврзе безбедната HTTPS адреса. Дотогаш твоите миленици остануваат локално зачувани.</div>';}
+  if(state.error)html+='<div class="notice social-warning" role="status">'+safe(root.TrialumI18n?.t?.(state.error)||state.error)+'</div>';
+  if(!state.enabled){html+='<div class="notice">🔒 '+tx('Заедничките пријателства ќе бидат достапни кога ќе се поврзе безбедната HTTPS адреса. Дотогаш твоите миленици остануваат локално зачувани.','Shared social features will be available when the secure HTTPS server is connected. Until then, your pets remain saved locally.')+'</div>';}
   else if(!state.identity){
-    html+='<div class="card social-hero"><h3>✨ Создај приватен профил за дружба</h3>'+
-      '<p class="desc">Користи измислен прекар, не вистинско име, контакт, училиште или локација. Пријателството се воспоставува само со двострана потврда. Таен клуч се чува во Android Keystore, не во светот или JSON бекап.</p>'+ 
-      '<label for="socialNick">Име во играта</label><input id="socialNick" maxlength="32" autocomplete="off" placeholder="Чувар на искра">'+
+    html+='<div class="card social-hero"><h3>✨ '+tx('Создај приватен профил за дружба','Create a private social profile')+'</h3>'+
+      '<p class="desc">'+tx('Користи измислен прекар, не вистинско име, контакт, училиште или локација. Пријателството се воспоставува само со двострана потврда. Таен клуч се чува во Android Keystore, не во светот или JSON бекап.','Use an invented nickname, not a real name, contact details, school or location. A friendship is created only after both players confirm. A secret key is stored in Android Keystore, not in your world or JSON backup.')+'</p>'+
+      '<label for="socialNick">'+tx('Име во играта','In-game name')+'</label><input id="socialNick" maxlength="32" autocomplete="off" placeholder="'+tx('Чувар на искра','Spark Keeper')+'">'+
       '<div class="btn-line"><button class="primary" data-do="socialRegister"'+(state.busy||!state.recoveryEnabled?' disabled':'')+'>'+
         (english?'Create profile':'Создај профил')+'</button></div>'+
       (!state.recoveryEnabled?'<p class="notice">'+(english?
@@ -347,7 +348,7 @@ function render(){
        'Never share this key. A new key will be shown BEFORE recovery replaces the old one.':
        'Не го споделувај клучот. Пред враќањето ќе се прикаже НОВ клуч што треба да го зачуваш.')+'</p></div>';
   }else{
-    html+='<div class="social-identity"><span>👤 '+safe(state.identity.nickname)+'</span><span class="tag">Приватен профил</span></div>'+
+    html+='<div class="social-identity"><span>👤 '+safe(state.identity.nickname)+'</span><span class="tag">'+tx('Приватен профил','Private profile')+'</span></div>'+
       '<div class="card social-account-id"><h3>🔐 '+(english?'Your unique social ID':'Твоето единствено социјално ID')+'</h3>'+
       '<p class="desc">'+(english?'Keep your ID and recovery key separately. Your ID is NOT a password.':'Чувај го ID-то одделно од recovery-клучот. ID-то НЕ е лозинка.')+'</p>'+
       '<code>'+safe(state.identity.id)+'</code><div class="btn-line"><button data-do="socialCopyId">'+(english?'Copy ID':'Копирај ID')+'</button>'+
@@ -355,26 +356,26 @@ function render(){
        (english?'Generate NEW recovery kit':'Создај НОВ recovery-клуч')+'</button></div>'+
       '<p class="small subtle">'+(english?'This key is shown only when created. Saving another kit invalidates the previous one.':
        'Клучот се прикажува само при создавање. Новиот клуч го поништува стариот.')+'</p></div>'+
-      '<div class="cards"><div class="card social-hero"><h3>📤 Покани пријател</h3><p class="desc">Прати покана преку Android споделување. Важи 15 минути.</p>'+
-      '<button class="primary" data-do="socialInvite"'+(state.busy?' disabled':'')+'>Создај покана</button>'+
-      (state.code?'<div class="social-code"><span>'+safe(state.code.slice(0,7))+'…</span><button data-do="socialShare">Сподели</button><button data-do="socialCopy">Копирај</button><button data-do="socialRevoke">Поништи</button></div>':'')+'</div>'+
-      '<div class="card"><h3>📥 Прифати покана</h3><p class="desc">Допрете линк или залепете го краткиот код.</p>'+
-      '<label for="socialCode">Код или TRIALUM линк</label><textarea id="socialCode" class="signal-box" rows="2" maxlength="1024" placeholder="Внеси код">'+safe(state.pending)+'</textarea>'+
-      '<button data-do="socialPreview"'+(state.busy?' disabled':'')+'>Провери покана</button>'+
-      (state.preview?'<div class="social-confirm">👋 Покана од <b>'+safe(state.preview.nickname)+'</b><div class="btn-line"><button class="primary" data-do="socialAccept">✓ Прифати</button><button data-do="socialDecline">Откажи</button></div></div>':'')+'</div></div>';
-    html+='<div class="card social-nearby"><h3>📡 Пријател во близина</h3>'+
-      '<p class="desc">Само ако двајцата доброволно ја активирате опцијата. Android ќе побара дозволи за Bluetooth/блиски уреди. Споредете го кодот на двата телефона пред да прифатите. Не се собира локација.</p>'+
-      '<div class="btn-line"><button data-do="socialNearbyHost"'+(state.busy?' disabled':'')+'>📡 Испрати во близина</button>'+
-      '<button data-do="socialNearbyScan"'+(state.busy?' disabled':'')+'>🔎 Пронајди близок</button>'+
-      '<button data-do="socialNearbyStop">✕ Запри пребарување</button></div>'+
+      '<div class="cards"><div class="card social-hero"><h3>📤 '+tx('Покани пријател','Invite a friend')+'</h3><p class="desc">'+tx('Прати покана преку Android споделување. Важи 15 минути.','Send an invitation using Android sharing. It expires in 15 minutes.')+'</p>'+
+      '<button class="primary" data-do="socialInvite"'+(state.busy?' disabled':'')+'>'+tx('Создај покана','Create invitation')+'</button>'+
+      (state.code?'<div class="social-code"><span>'+safe(state.code.slice(0,7))+'…</span><button data-do="socialShare">'+tx('Сподели','Share')+'</button><button data-do="socialCopy">'+tx('Копирај','Copy')+'</button><button data-do="socialRevoke">'+tx('Поништи','Revoke')+'</button></div>':'')+'</div>'+
+      '<div class="card"><h3>📥 '+tx('Прифати покана','Accept an invitation')+'</h3><p class="desc">'+tx('Допрете линк или залепете го краткиот код.','Open an invitation link or paste its short code.')+'</p>'+
+      '<label for="socialCode">'+tx('Код или TRIALUM линк','Code or TRIALUM link')+'</label><textarea id="socialCode" class="signal-box" rows="2" maxlength="1024" placeholder="'+tx('Внеси код','Enter code')+'">'+safe(state.pending)+'</textarea>'+
+      '<button data-do="socialPreview"'+(state.busy?' disabled':'')+'>'+tx('Провери покана','Review invitation')+'</button>'+
+      (state.preview?'<div class="social-confirm">👋 '+tx('Покана од','Invitation from')+' <b>'+safe(state.preview.nickname)+'</b><div class="btn-line"><button class="primary" data-do="socialAccept">✓ '+tx('Прифати','Accept')+'</button><button data-do="socialDecline">'+tx('Откажи','Decline')+'</button></div></div>':'')+'</div></div>';
+    html+='<div class="card social-nearby"><h3>📡 '+tx('Пријател во близина','Nearby friend')+'</h3>'+
+      '<p class="desc">'+tx('Само ако двајцата доброволно ја активирате опцијата. Android ќе побара дозволи за Bluetooth/блиски уреди. Споредете го кодот на двата телефона пред да прифатите. Не се собира локација.','Use this only when both players choose to start it. Android will request Bluetooth/nearby-device permissions. Compare the code on both phones before accepting. No location is collected.')+'</p>'+
+      '<div class="btn-line"><button data-do="socialNearbyHost"'+(state.busy?' disabled':'')+'>📡 '+tx('Испрати во близина','Broadcast nearby')+'</button>'+
+      '<button data-do="socialNearbyScan"'+(state.busy?' disabled':'')+'>🔎 '+tx('Пронајди близок','Find nearby')+'</button>'+
+      '<button data-do="socialNearbyStop">✕ '+tx('Запри пребарување','Stop searching')+'</button></div>'+
       (state.nearbyStatus?'<p class="small" role="status">'+safe(state.nearbyStatus)+'</p>':'')+
       '</div>';
-    html+='<div class="card"><div class="social-header"><h3>🐾 Мои пријатели ('+state.friends.length+')</h3><button data-do="socialRefresh">Освежи</button></div>'+
+    html+='<div class="card"><div class="social-header"><h3>🐾 '+tx('Мои пријатели','My friends')+' ('+state.friends.length+')</h3><button data-do="socialRefresh">'+tx('Освежи','Refresh')+'</button></div>'+
       (state.friends.length?state.friends.map(f=>'<div class="friend-item social-friend"><b>👋 '+safe(f.nickname)+'</b><div class="btn-line">'+
-       '<button data-do="socialRemove" data-id="'+safe(f.id)+'">Отстрани</button><button data-do="socialBlock" data-id="'+safe(f.id)+'">Блокирај</button></div></div>').join(''):'<p class="subtle">Сè уште немаш пријатели. Испрати ја првата покана!</p>')+'</div>'+
-      '<p class="small subtle">Посетите во домот, заедничката игротека и пораките се дел од 1.4 v44. Известувањата за пораки ќе се проверат по LW.</p>'+
-      '<p class="small subtle">Ова ги брише серверскиот профил за Пријатели и неговите поврзани социјални податоци; локалниот свет и зачувувањата остануваат на уредот. Бришењето на апликацијата само по себе не го брише онлајн профилот. Избриши го профилот тука пред деинсталација. Надворешниот веб-тек за бришење се подготвува одделно.</p>'+ 
-      '<div class="btn-line"><button data-do="socialDelete">Избриши профил и серверски податоци</button></div>';
+       '<button data-do="socialRemove" data-id="'+safe(f.id)+'">'+tx('Отстрани','Remove')+'</button><button data-do="socialBlock" data-id="'+safe(f.id)+'">'+tx('Блокирај','Block')+'</button></div></div>').join(''):'<p class="subtle">'+tx('Сè уште немаш пријатели. Испрати ја првата покана!','You do not have any friends yet. Send the first invitation!')+'</p>')+'</div>'+
+      '<p class="small subtle">'+tx('Посетите во домот, заедничката игротека и пораките се дел од 1.4 v44. Известувањата за пораки ќе се проверат по LW.','Home visits, the shared playground and messages are part of 1.4 v44. Message notifications will be reviewed after LW.')+'</p>'+
+      '<p class="small subtle">'+tx('Ова ги брише серверскиот профил за Пријатели и неговите поврзани социјални податоци; локалниот свет и зачувувањата остануваат на уредот. Бришењето на апликацијата само по себе не го брише онлајн профилот. Избриши го профилот тука пред деинсталација. Надворешниот веб-тек за бришење се подготвува одделно.','This deletes your Friends server profile and its associated social data. Your local world and saves remain on this device. Uninstalling the app does not delete your online profile. Delete the profile here before uninstalling. The external account-deletion flow is being prepared separately.')+'</p>'+
+      '<div class="btn-line"><button data-do="socialDelete">'+tx('Избриши профил и серверски податоци','Delete profile and server data')+'</button></div>';
   }
   if(betaBuild&&!AGE_SIGNALS_DORMANT&&!state.ageAllowed){
     html+='<div class="card beta-age-check"><h3>🧪 '+(english?'Beta tester tools':'Бета-тестерски алатки')+'</h3><p class="small">'+(english?'Internal tester tools do not bypass Age Signals. Social features stay locked until Google Play reports an eligible 18+ range and current consent is present.':'Бета-тестерските алатки не го заобиколуваат Age Signals. Социјалните функции остануваат заклучени додека Google Play не пријави дозволена возрастна група 18+ и не постои тековна согласност.')+'</p><button data-do="socialAgeCheck"'+(state.ageStatus==='checking'?' disabled':'')+'>'+(english?'Check Age Signals':'Провери Age Signals')+'</button><p class="small subtle">'+safe(state.ageStatus==='checking'?'Checking…':state.ageStatus)+'</p></div>';

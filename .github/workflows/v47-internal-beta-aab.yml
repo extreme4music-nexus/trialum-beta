@@ -1,0 +1,139 @@
+name: Trialum v47 internal beta AAB
+
+on:
+  push:
+    branches:
+      - feature/v47-social-safety-13plus-20261123
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trialum-v47-internal-beta-aab
+  cancel-in-progress: false
+
+jobs:
+  build-internal-beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 46
+    env:
+      TRIALUM_SOCIAL_API_URL: ${{ vars.TRIALUM_SOCIAL_API_URL }}
+      TRIALUM_FIREBASE_API_KEY: ${{ vars.TRIALUM_FIREBASE_API_KEY }}
+      TRIALUM_FIREBASE_APP_ID: ${{ vars.TRIALUM_FIREBASE_APP_ID }}
+      TRIALUM_FIREBASE_APP_ID_SIGNQA: ${{ vars.TRIALUM_FIREBASE_APP_ID_SIGNQA }}
+      TRIALUM_FIREBASE_APP_ID_SIGNDEBUG: ${{ vars.TRIALUM_FIREBASE_APP_ID_SIGNDEBUG }}
+      TRIALUM_FIREBASE_PROJECT_ID: ${{ vars.TRIALUM_FIREBASE_PROJECT_ID }}
+      TRIALUM_FIREBASE_SENDER_ID: ${{ vars.TRIALUM_FIREBASE_SENDER_ID }}
+      TRIALUM_PGS_PROJECT_ID: ${{ vars.TRIALUM_PGS_PROJECT_ID }}
+      TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER: ${{ vars.TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER }}
+      TRIALUM_PGS_ACH_FIRST_PET: ${{ vars.TRIALUM_PGS_ACH_FIRST_PET }}
+      TRIALUM_PGS_ACH_FIRST_PLANT: ${{ vars.TRIALUM_PGS_ACH_FIRST_PLANT }}
+      TRIALUM_PGS_ACH_LEARNED: ${{ vars.TRIALUM_PGS_ACH_LEARNED }}
+      TRIALUM_PGS_ACH_ADVANCED: ${{ vars.TRIALUM_PGS_ACH_ADVANCED }}
+      TRIALUM_PGS_ACH_ECOLOGY: ${{ vars.TRIALUM_PGS_ACH_ECOLOGY }}
+      TRIALUM_PGS_ACH_LAB6: ${{ vars.TRIALUM_PGS_ACH_LAB6 }}
+      TRIALUM_PGS_ACH_DNA: ${{ vars.TRIALUM_PGS_ACH_DNA }}
+      TRIALUM_PGS_BOARD_XP: ${{ vars.TRIALUM_PGS_BOARD_XP }}
+      TRIALUM_PGS_BOARD_SPECIES: ${{ vars.TRIALUM_PGS_BOARD_SPECIES }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax and Friends flows
+        run: |
+          set -euo pipefail
+          for file in js/*.js; do node --check "$file"; done
+          node --test tests/social-ui.test.cjs
+          npm install --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+          node --test tests/v47-english-friends-render.test.cjs
+
+      - name: Install Android SDK 36
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build unsigned Play internal-beta bundle
+        run: |
+          set -euo pipefail
+          : "${TRIALUM_SOCIAL_API_URL:?Missing existing TRIALUM_SOCIAL_API_URL repository variable}"
+          [[ "$TRIALUM_SOCIAL_API_URL" =~ ^https://[A-Za-z0-9.-]+(:443)?$ ]]
+          : "${TRIALUM_FIREBASE_API_KEY:?Missing Firebase client API key repository variable}"
+          : "${TRIALUM_FIREBASE_APP_ID:?Missing release Firebase app ID repository variable}"
+          : "${TRIALUM_FIREBASE_APP_ID_SIGNQA:?Missing SignQA Firebase app ID repository variable}"
+          : "${TRIALUM_FIREBASE_APP_ID_SIGNDEBUG:?Missing SignDebug Firebase app ID repository variable}"
+          : "${TRIALUM_FIREBASE_PROJECT_ID:?Missing Firebase project ID repository variable}"
+          : "${TRIALUM_FIREBASE_SENDER_ID:?Missing Firebase sender ID repository variable}"
+          args=(
+            "-PtrialumSocialApiUrl=$TRIALUM_SOCIAL_API_URL"
+            "-PtrialumFirebaseApiKey=$TRIALUM_FIREBASE_API_KEY"
+            "-PtrialumFirebaseAppId=$TRIALUM_FIREBASE_APP_ID"
+            "-PtrialumFirebaseAppIdSignqa=$TRIALUM_FIREBASE_APP_ID_SIGNQA"
+            "-PtrialumFirebaseAppIdSigndebug=$TRIALUM_FIREBASE_APP_ID_SIGNDEBUG"
+            "-PtrialumFirebaseProjectId=$TRIALUM_FIREBASE_PROJECT_ID"
+            "-PtrialumFirebaseSenderId=$TRIALUM_FIREBASE_SENDER_ID"
+          )
+          [[ -n "$TRIALUM_PGS_PROJECT_ID" ]] && args+=("-PtrialumPgsProjectId=$TRIALUM_PGS_PROJECT_ID")
+          [[ -n "$TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER" ]] && args+=("-PtrialumIntegrityCloudProjectNumber=$TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER")
+          [[ -n "$TRIALUM_PGS_ACH_FIRST_PET" ]] && args+=("-PtrialumPgsAchievement_first_pet=$TRIALUM_PGS_ACH_FIRST_PET")
+          [[ -n "$TRIALUM_PGS_ACH_FIRST_PLANT" ]] && args+=("-PtrialumPgsAchievement_first_plant=$TRIALUM_PGS_ACH_FIRST_PLANT")
+          [[ -n "$TRIALUM_PGS_ACH_LEARNED" ]] && args+=("-PtrialumPgsAchievement_learned=$TRIALUM_PGS_ACH_LEARNED")
+          [[ -n "$TRIALUM_PGS_ACH_ADVANCED" ]] && args+=("-PtrialumPgsAchievement_advanced=$TRIALUM_PGS_ACH_ADVANCED")
+          [[ -n "$TRIALUM_PGS_ACH_ECOLOGY" ]] && args+=("-PtrialumPgsAchievement_ecology=$TRIALUM_PGS_ACH_ECOLOGY")
+          [[ -n "$TRIALUM_PGS_ACH_LAB6" ]] && args+=("-PtrialumPgsAchievement_lab6=$TRIALUM_PGS_ACH_LAB6")
+          [[ -n "$TRIALUM_PGS_ACH_DNA" ]] && args+=("-PtrialumPgsAchievement_dna=$TRIALUM_PGS_ACH_DNA")
+          [[ -n "$TRIALUM_PGS_BOARD_XP" ]] && args+=("-PtrialumPgsLeaderboard_xp=$TRIALUM_PGS_BOARD_XP")
+          [[ -n "$TRIALUM_PGS_BOARD_SPECIES" ]] && args+=("-PtrialumPgsLeaderboard_species=$TRIALUM_PGS_BOARD_SPECIES")
+          gradle -p android-template :app:assembleInternalBeta :app:bundleInternalBeta --no-daemon --stacktrace "${args[@]}"
+
+      - name: Verify and package unsigned v47 candidates
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          APK=android-template/app/build/outputs/apk/internalBeta/app-internalBeta-unsigned.apk
+          AAB=android-template/app/build/outputs/bundle/internalBeta/app-internalBeta.aab
+          MAPPING=android-template/app/build/outputs/mapping/internalBeta/mapping.txt
+          test -s "$APK" && test -s "$AAB" && test -s "$MAPPING"
+          BADGING=$("$AAPT" dump badging "$APK")
+          printf '%s\n' "$BADGING" | grep -Fq "package: name='com.trialum.ziivaiskra' versionCode='47' versionName='1.5 v47'"
+          printf '%s\n' "$BADGING" | grep -Fq "uses-feature-not-required: name='android.hardware.microphone'"
+          mkdir -p candidates
+          cp "$AAB" candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.aab
+          cp "$APK" candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.apk
+          cp "$MAPPING" candidates/mapping.txt
+          sha256sum candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.aab candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.apk candidates/mapping.txt > candidates/SHA256SUMS.txt
+          {
+            echo "package=com.trialum.ziivaiskra"
+            echo "version_code=47"
+            echo "version_name=1.5 v47"
+            echo "source_commit=$(git rev-parse HEAD)"
+            echo "microphone_hardware=optional"
+            echo "aab_signing=UNSIGNED; owner must sign locally with the existing Play upload key"
+            echo "apk_signing=UNSIGNED; owner must sign locally with the existing release key"
+            echo "secrets=none embedded; existing public client IDs and HTTPS endpoint are supplied through repository variables"
+          } > candidates/BUILD-INFO.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Trialum-1.5-v47-internalBeta-unsigned-AAB-and-mapping
+          path: candidates/
+          if-no-files-found: error
+          retention-days: 14
