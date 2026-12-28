@@ -37,17 +37,17 @@ jobs:
       TRIALUM_PGS_BOARD_XP: ${{ vars.TRIALUM_PGS_BOARD_XP }}
       TRIALUM_PGS_BOARD_SPECIES: ${{ vars.TRIALUM_PGS_BOARD_SPECIES }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -67,7 +67,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.11.1'
 
@@ -131,7 +131,7 @@ jobs:
             echo "secrets=none embedded; existing public client IDs and HTTPS endpoint are supplied through repository variables"
           } > candidates/BUILD-INFO.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Trialum-1.5-v47-internalBeta-unsigned-AAB-and-mapping
           path: candidates/
