@@ -66,7 +66,7 @@ function render(s,p){
  if(helper){
   body+='<p class="privacy-note">Game assistant (not an LLM). Beta pet interaction is English only; other languages may not work correctly. Answers use the offline Player Guide and live game state.</p>'+
    '<div id="petChatMessages" class="pet-chat-messages" role="log" aria-live="polite" aria-label="Conversation with '+esc(petName)+'">'+
-   (history||'<p class="pet-chat-empty">Ask: Where do I get food? How do I earn credits? What should I do next?</p>')+'</div>'+
+   (history||'<p class="pet-chat-empty">Ask: Where do I get food? How do I earn Lumi? What should I do next?</p>')+'</div>'+
    '<div class="pet-chat-compose"><textarea id="petChatPrompt" rows="2" maxlength="340" placeholder="Ask in English…" aria-label="English game assistant question"></textarea>'+
    '<div class="pet-chat-controls"><button type="button" data-do="petChatMic" aria-label="Android on-device English recognition"'+(!root.TrialumAndroid?.startPetVoiceInput?' disabled':'')+'>🎙️</button>'+
    '<button type="button" data-do="petChatSpeak" aria-label="Read latest reply"'+(!root.TrialumAndroid?.speakPetChat?' disabled':'')+'>🔊</button>'+
@@ -111,7 +111,7 @@ function handle(action,s,p,ctx){
   if(!prompt){ctx.toast('Ask a question in English.');return true;}
   if(!validEnglish(prompt)){ctx.toast('Beta pet communication works in English only; other languages may not function correctly.');return true;}
   const reply=root.TrialumPlayerGuide?.answer?.(prompt,s,p,{screen:'pets'})||
-   'I can help with food, credits, actions, and what to do next.';
+   'I can help with food, Lumi, actions, and what to do next.';
   p.chatHistory=Array.isArray(p.chatHistory)?p.chatHistory:[];
   p.chatHistory.push({role:'user',text:prompt},{role:'pet',text:String(reply).slice(0,900)});
   p.chatHistory=p.chatHistory.slice(-40);
