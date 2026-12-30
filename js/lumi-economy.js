@@ -16,13 +16,13 @@ function ensure(s){
  l.lumi=cap(l.credits,0,10000000);
  l.earned=cap(l.earned,0,100000000);
  l.bankLedger=Array.isArray(l.bankLedger)?l.bankLedger:[];
- l.automation=l.automation&&typeof l.automation==='object'?l.automation:{enabled:true,offlineRate:0.25,emergencyCare:true};
+ l.automation=l.automation&&typeof l.automation==='object'?l.automation:{enabled:true,waterEnabled:true,offlineRate:0.25,emergencyCare:true};
  for(const p of s.pets){
   p.lumiAccount=p.lumiAccount&&typeof p.lumiAccount==='object'?p.lumiAccount:{balance:0,earned:0,spent:0};
   p.lumiAccount.balance=cap(p.lumiAccount.balance,0,10000000);
   p.lumiAccount.earned=cap(p.lumiAccount.earned,0,100000000);
   p.lumiAccount.spent=cap(p.lumiAccount.spent,0,100000000);
-  p.carePlan=p.carePlan&&typeof p.carePlan==='object'?p.carePlan:{recipeId:'auto',personalReserve:3,allowShared:true,autoGenerate:true};
+  p.carePlan=p.carePlan&&typeof p.carePlan==='object'?p.carePlan:{recipeId:'auto',personalReserve:3,allowShared:true,autoGenerate:true,waterReserve:3,waterAutoGenerate:true};
  }
  return s;
 }
@@ -98,6 +98,15 @@ function dailyCare(s,p,day){
  p.energy=Math.max(12,Math.min(100,(Number(p.energy)||0)-rate*.45));
  p.joy=Math.max(10,Math.min(100,(Number(p.joy)||0)-rate*.18));
  p.clean=Math.max(10,Math.min(100,(Number(p.clean)||0)-rate*.2));
+ p.hydration=Math.max(15,Math.min(100,Number.isFinite(p.hydration)?p.hydration:100-rate*.45));
+ if(l.automation.waterEnabled!==false){
+  p.waterStock=cap(p.waterStock,0,100);
+  s.sharedWaterStock=cap(s.sharedWaterStock,0,100000);
+  const reserve=Math.max(1,Math.min(10,cap(plan.waterReserve||3,1,10)));
+  if(p.waterStock<reserve&&s.sharedWaterStock>0){const n=Math.min(reserve-p.waterStock,s.sharedWaterStock);p.waterStock+=n;s.sharedWaterStock-=n;writeLedger(s,{type:'water-transfer',petId:p.id,amount:n});}
+  if(p.waterStock<1&&plan.waterAutoGenerate!==false&&spendPet(s,p,2,'Автоматско производство на вода'))p.waterStock++;
+  if(p.hydration<50&&p.waterStock>0){p.waterStock--;p.hydration=Math.min(100,p.hydration+35);}
+ }else p.hydration=Math.max(15,p.hydration-rate*.45);
  if(mine>0&&p.satiety<48){
   const before=I.allocation(s,f.id);
   if(before.reserves[p.id]>0&&before.stock>0){
