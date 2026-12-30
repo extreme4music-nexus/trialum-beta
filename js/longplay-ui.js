@@ -52,7 +52,7 @@ function research(s){
  }).join('');
  return '<div class="tab-main"><h2>🏛️ Истражувања · Лабораторија '+r.level+'</h2>'+
  '<p class="desc">Лабораториите продолжуваат со нови нивоа и по завршувањето на основната кампања. Нема финална победа.</p>'+
- '<div class="notice">Знаење: '+fmt(r.knowledge)+' · '+s.labActions+'/'+E.labActionLimit(s)+' акции · '+s.longplay.credits+' бесплатни истражувачки кредити.</div>'+
+ '<div class="notice">Знаење: '+fmt(r.knowledge)+' · '+s.labActions+'/'+E.labActionLimit(s)+' акции · '+s.longplay.credits+' бесплатни истражувачки Луми.</div>'+
  '<h3>Научни области</h3><div class="cards">'+field+'</div>'+
  '<h3>⬆ Нареден технолошки центар</h3><div class="notice">'+esc(tier.name)+' · Ниво '+tier.level+'</div>'+crit(req.items)+b('⬆ Надгради лабораторија','upgradeLab','class="primary"',!req.ok||s.labActions<1)+
  '<h3>✨ Откривај нов жив и нежив свет</h3><p class="desc">Секоја успешна експедиција отвора нова виртуелна формула, ново растение или материјал за биосветови.</p>'+
@@ -190,17 +190,17 @@ function settings(s){
  '<p class="small">Состојба: <span id="saveStatus">Локално автоматско зачувување</span></p></div>'+
  '<div class="settings-group"><h3>🔔 Android известувања</h3>'+
  b('🔔 Управувај со дозволата','notification')+'<p class="small subtle">Звучните сигнали и бројот на иконата зависат од Android и launcher поставките.</p></div>'+
- '<div class="settings-group"><h3>💠 Бесплатни кредити</h3><p>Заработени: '+fmt(s.longplay.earned)+' · Расположиви: '+fmt(s.longplay.credits)+'</p>'+
+ '<div class="settings-group"><h3>✨ Луми</h3><p>Заработени: '+fmt(s.longplay.earned)+' · Расположиви: '+fmt(s.longplay.credits)+'</p>'+
  '<div class="btn-line">'+b('⚡ Лаб +1 акција · 12','longBoost','data-boost="lab"',s.longplay.credits<12)+
  b('🐾 Миленик +1 акција · 8','longBoost','data-boost="pet"',s.longplay.credits<8)+
  b('🏝️ Биосвет +1 акција · 8','longBoost','data-boost="habitat"',s.longplay.credits<8)+
  b('🧬 Скратување на ран период · 20','longBoost','data-boost="phase"',s.longplay.credits<20||s.stage>=7)+'</div>'+
  '<p class="small subtle">Нема наплата, реклами ниту активна продавница.</p></div>'+
- '<div class="settings-group future-credit-store" aria-label="Future credit packs - beta locked">'+
- '<h3>🔒 '+(en?'Future credit packs (beta locked)':'Идни пакети кредити (заклучени во бета)')+'</h3>'+
- '<p class="small subtle">'+(en?'Planned packages only. No payment service or credit grant is active. Prices are proposed USD prices and could vary in Google Play.':'Само планирани пакети. Нема активна наплата ниту доделување кредити. Цените се планирани во USD и може да се разликуваат на Google Play.')+'</p>'+
+ '<div class="settings-group future-credit-store" aria-label="Future Lumi packs - beta locked">'+
+ '<h3>🔒 '+(en?'Future credit packs (beta locked)':'Идни пакети Луми (заклучени во бета)')+'</h3>'+
+ '<p class="small subtle">'+(en?'Planned packages only. No payment service or credit grant is active. Prices may vary by country in Google Play. Purchases require an adult age signal and server verification.':'Само планирани пакети. Нема активна наплата ниту доделување кредити. Пакетите бараат потврден 18+ сигнал, Google Play Billing и серверска потврда.')+'</p>'+
  '<div class="future-credit-packs">'+(root.TrialumBillingCatalog?.list?.()||[]).map(item=>
- '<div class="card future-credit-pack"><b>💠 '+fmt(item.credits)+' '+(en?'credits':'кредити')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
+ '<div class="card future-credit-pack"><b>💠 '+fmt(item.lumi)+' '+(en?'credits':'кредити')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
  '<p class="small subtle">'+(en?'All credits currently used in the game are earned through gameplay.':'Сите кредити што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
  '<div class="settings-group lumi-wallet"><h3>✨ Луми · валута на Trialum</h3><p>Централна ризница: <b>'+fmt(s.longplay.credits)+' Луми</b> · заработани во играта: '+fmt(s.longplay.earned)+'. Луми се виртуелни, не се криптовалута и не се откупуваат за пари.</p>'+
  '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
