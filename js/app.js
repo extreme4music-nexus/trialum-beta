@@ -189,7 +189,7 @@ function detailSnapshot(container){
  if(!container)return[];
  const counts=new Map(),open=[];
  for(const item of container.querySelectorAll('details')){
-  const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\\s+/g,' ').trim();
+  const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\s+/g,' ').trim();
   if(!label)continue;
   const index=counts.get(label)||0;counts.set(label,index+1);
   if(item.open)open.push({label,index});
@@ -200,7 +200,7 @@ function restoreDetails(container,snapshot){
  if(!container||!snapshot?.length)return;
  const counts=new Map(),lookup=new Map();
  for(const item of container.querySelectorAll('details')){
-  const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\\s+/g,' ').trim();
+  const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\s+/g,' ').trim();
   if(!label)continue;
   const index=counts.get(label)||0;counts.set(label,index+1);lookup.set(label+'\\u0000'+index,item);
  }
