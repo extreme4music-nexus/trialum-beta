@@ -133,7 +133,11 @@ function mergeMemory(desc,sources){
  }
  const m=api.ensure(desc);m.ancestralMemories=Array.isArray(m.ancestralMemories)?m.ancestralMemories:[];
  const existing=new Set(m.ancestralMemories.map(x=>x.petId));
- for(const p of sources){\n  const sourceMemory=api.ensure(p);\n  for(const prior of sourceMemory.ancestralMemories||[])if(prior&&typeof prior.petId==='string'&&!existing.has(prior.petId)){m.ancestralMemories.push(JSON.parse(JSON.stringify(prior)));existing.add(prior.petId);}\n }\n for(const row of sourceRows)if(!existing.has(row.petId)){m.ancestralMemories.push(row);existing.add(row.petId);}
+ for(const p of sources){
+  const sourceMemory=api.ensure(p);
+  for(const prior of sourceMemory.ancestralMemories||[])if(prior&&typeof prior.petId==='string'&&!existing.has(prior.petId)){m.ancestralMemories.push(JSON.parse(JSON.stringify(prior)));existing.add(prior.petId);}
+ }
+ for(const row of sourceRows)if(!existing.has(row.petId)){m.ancestralMemories.push(row);existing.add(row.petId);}
  m.ancestralMemories.sort((a,b)=>String(a.petId).localeCompare(String(b.petId)));
  m.migrationMetadata={...m.migrationMetadata,origin:'mutation-merge',mergedFrom:sources.map(x=>x.id),mergedAtDay:desc.birthDay};
 }
