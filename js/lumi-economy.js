@@ -140,6 +140,7 @@ function mergeMemory(desc,sources){
    eventLedger:m.eventLedger.map(e=>({...e,originPetId:e.originPetId||p.id})),
    receiptRuns:JSON.parse(JSON.stringify(m.receiptRuns||[])),
    archivedReceipts:JSON.parse(JSON.stringify(m.archivedReceipts||{})),
+   legacyEvolutionMemories:JSON.parse(JSON.stringify(p.evolution?.memories||[])),
    self:JSON.parse(JSON.stringify(m.self)),owner:JSON.parse(JSON.stringify(m.owner)),
    social:JSON.parse(JSON.stringify(m.social)),associations:JSON.parse(JSON.stringify(m.associations)),
    world:JSON.parse(JSON.stringify(m.world||{visited:{}})),graph:JSON.parse(JSON.stringify(m.graph||{nodes:{},edges:{}}))});
@@ -156,6 +157,8 @@ function mergeMemory(desc,sources){
   const seen=new Set((prior.eventLedger||[]).map(e=>e.originPetId+':'+e.eventId));
   for(const event of row.eventLedger||[])if(!seen.has(event.originPetId+':'+event.eventId)){prior.eventLedger.push(event);seen.add(event.originPetId+':'+event.eventId);}
   prior.receiptRuns=[...(prior.receiptRuns||[]),...(row.receiptRuns||[])];
+  const oldLegacy=JSON.stringify(prior.legacyEvolutionMemories||[]),newLegacy=JSON.stringify(row.legacyEvolutionMemories||[]);
+  if(oldLegacy!==newLegacy)prior.legacyEvolutionMemories=[...(prior.legacyEvolutionMemories||[]),...(row.legacyEvolutionMemories||[])];
   prior.archivedReceipts={...(prior.archivedReceipts||{}),...(row.archivedReceipts||{})};
   prior.legacyEvolutionMemories=[...(prior.legacyEvolutionMemories||[]),...(row.legacyEvolutionMemories||[])];
   prior.chatHistory=[...(prior.chatHistory||[]),...(row.chatHistory||[])];
