@@ -194,7 +194,17 @@ function settings(s){
  '<div class="future-credit-packs">'+(root.TrialumBillingCatalog?.list?.()||[]).map(item=>
  '<div class="card future-credit-pack"><b>💠 '+fmt(item.credits)+' '+(en?'credits':'кредити')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
  '<p class="small subtle">'+(en?'All credits currently used in the game are earned through gameplay.':'Сите кредити што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
- (beta?'<div class="settings-group debug-zone"><h3>🧭 '+(en?'Beta Tester Center':'Бета-тестерски центар')+'</h3>'+
+ '<div class="settings-group lumi-wallet"><h3>✨ Луми · валута на Trialum</h3><p>Централна ризница: <b>'+fmt(s.longplay.credits)+' Луми</b> · заработани во играта: '+fmt(s.longplay.earned)+'. Луми се виртуелни, не се криптовалута и не се откупуваат за пари.</p>'+
+ '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
+ '<h3>🛍️ Пазар</h3><div class="cards">'+(E.lumiStoreCatalog||[]).map(item=>'<div class="card"><b>'+esc(item.name)+'</b><p>'+item.cost+' Луми</p>'+b('Купи','lumiBuy','data-item="'+esc(item.id)+'"',s.longplay.credits<item.cost)+'</div>').join('')+'</div>'+
+ '<p class="small subtle">Купените производи се ставаат во локалната залиха. Купување за вистински пари е посебно и останува недостапно додека не се интегрираат Google Play Billing, проверката на возраст и серверската потврда.</p></div>'+
+ (beta?'<div class="settings-group debug-zone"><h3>🧰 '+(en?'Debugging':'Дебагирање')+'</h3>'+
+ '<p class="small">'+(en?'Developer diagnostics are available only in the internal QA build. Time advances use Lumi. Resource and level grants are test-only.':'Дијагностиката е достапна само во интерниот QA-билд. Скоковите на денови трошат Луми. Додавањето ресурси и нивоа е само за тестирање.')+'</p>'+
+ '<div class="btn-line">'+b(on?(en?'🔓 Disable test tools':'🔓 Исклучи тест-алатки'):(en?'🔒 Enable test tools':'🔒 Вклучи тест-алатки'),'debugToggle','class="'+(on?'button-gold':'')+'"')+
+ (on?'<div class="notice">⚠ '+(en?'Testing changes affect this local save. Export JSON first.':'Тестните измени влијаат врз ова локално зачувување. Прво извези JSON.')+'</div>'+
+ '<div class="btn-line">'+b('+1 day · 100 Lumi','debugDays','data-days="1"',s.longplay.credits<100)+b('+7 days · 500 Lumi','debugDays','data-days="7"',s.longplay.credits<500)+b('+30 days · 1,000 Lumi','debugDays','data-days="30"',s.longplay.credits<1000)+'</div>'+
+ '<div class="btn-line">'+b(en?'Test resources':'Тестни ресурси','debugResources')+b(en?'Pet +5 levels':'Миленик +5 нивоа','debugPet','data-levels="5"')+b(en?'Pet +20 levels':'Миленик +20 нивоа','debugPet','data-levels="20"')+'</div>':'')+'</div>':'')+
+ (beta?'<h3>🧭 '+(en?'Beta Tester Center':'Бета-тестерски центар')+'</h3>'+
  '<p class="small">'+(en?'These tools are included only in the Google Play internal-testing build. Google Play controls who can install it. Social features require a shared adult age signal; unknown, declined or managed-child profiles stay offline.':'Овие алатки се вклучени само во изданието за Google Play интерно тестирање. Google Play го контролира списокот кој може да го инсталира. Социјалните функции бараат споделен сигнал за полнолетност; непознат, одбиен или родителски управуван профил останува офлајн.')+'</p>'+
  '<div class="btn-line">'+b(en?'Export diagnostic report':'Извези краш/дијагностички извештај','exportCrashLog')+b(en?'Test local notification':'Пробај локално известување','betaNotify')+'</div>'+
  '<div class="btn-line">'+b(en?'Refresh Play Games status':'Освежи Play Games состојба','betaPgsRefresh')+b(en?'Check age signal':'Провери возрастен сигнал','socialAgeCheck')+'</div>'+
@@ -387,7 +397,7 @@ root.TrialumExpansion={
   break;
  }
  case 'transformDNA':{const target=Number(b.dataset.species),picked=[...document.querySelectorAll('[data-mutation-parent][data-mutation-species=\"'+target+'\"]:checked')].map(x=>x.dataset.mutationParent);result=E.longplayTransform(s,picked,target);break;}
- case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
+ case 'lumiDayPass':result=E.purchaseDayPass(s,Number(b.dataset.days));break;\n case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;\n case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
  }
  ctx.notice(result,'grow');
  }
