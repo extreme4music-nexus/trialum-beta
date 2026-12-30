@@ -32,13 +32,13 @@ function describe(s,key){
  if(key==='credits'){
   const l=s.longplay;
   return {key,title:t('Earned Lumi','Заработени Луми'),icon:'💠',value:l.credits,
-   summary:t('Credits come from gameplay, not purchases in this beta. One action can be restored for one credit in the contextual action popup.',
-    'Луми се заработуваат со играње. Преку контекстуалниот HUD може да се потрошат за обновување акции.'),
+   summary:t('Lumi are earned through gameplay and cannot be cashed out. One action can be restored for one Lumi in the contextual action popup.',
+    'Луми се заработуваат со играње и не можат да се откупат за пари. Преку контекстуалниот HUD може да се потрошат за обновување акции.'),
    facts:[t('Total earned','Вкупно заработени')+': '+fmt(l.earned),
     t('Available to spend','Расположиви')+': '+fmt(l.credits),
     t('Recent Lumi movements','Последни движења')+': '+
      (Array.isArray(l.ledger)?l.ledger.slice(-3).reverse().map(x=>(x.value>0?'+':'')+x.value+' ('+String(x.reason||'').slice(0,40)+')').join(' · '):'—')],
-   destination:'pets',action:t('Train pets to earn Lumi','Тренирај миленичиња за Луми')};
+   destination:'pets',action:t('Open Lumi and pet accounts','Отвори Луми и сметки на милениците'),packs:root.TrialumBillingCatalog?.list?.()||[]};
  }
  if(key==='molecules'){
   return {key,title:t('Molecules','Молекули'),icon:'⚗️',value:s.compounds,
@@ -82,6 +82,7 @@ function open(s,key,callbacks){
   '<header class="action-refill-head"><h2>'+esc(d.icon+' '+d.title)+'</h2><button data-resource-close aria-label="Close">×</button></header>'+
   '<p class="resource-hud-value">'+fmt(d.value)+' <span>'+esc(d.unit||'')+'</span></p>'+
   '<p>'+esc(d.summary)+'</p><ul>'+row+'</ul>'+
+  (d.packs?.length?'<section class="lumi-pack-list"><h3>'+t('Lumi packs (18+ only)','Пакети Луми (само 18+)')+'</h3><p>'+t('Purchases require a valid 18+ Google Play age signal and secure server receipt verification. The purchase service is not configured yet.','За купување е потребен валиден Google Play 18+ сигнал и безбедна серверска проверка на сметката. Услугата за купување сè уште не е поставена.')+'</p><div class="cards">'+d.packs.map(p=>'<div class="card"><b>'+fmt(p.lumi)+' Lumi</b><strong>'+esc(p.displayPrice)+'</strong><button disabled aria-disabled="true">'+t('Not available','Недостапно')+'</button></div>').join('')+'</div></section>':'')+
   '<footer><button type="button" data-resource-close>'+t('Close','Затвори')+'</button>'+
   '<button type="button" class="primary" data-resource-destination="'+esc(d.destination)+'">'+esc(d.action)+'</button></footer>'+
   '</section>';
