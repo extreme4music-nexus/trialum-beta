@@ -31,7 +31,8 @@ test('client cannot grant credits by faking any receipt',()=>{
 });
 test('engine and persisted world explicitly keep store disabled',()=>{
  const s=world();
- assert.equal(B.BETA_LOCKED,true);\n assert.deepEqual(B.PRODUCTS.map(x=>x.id),['trialum.lumi.1000','trialum.lumi.7500','trialum.lumi.30000']);
+ assert.equal(B.BETA_LOCKED,true);
+ assert.deepEqual(B.PRODUCTS.map(x=>x.id),['trialum.lumi.1000','trialum.lumi.7500','trialum.lumi.30000']);
  assert.equal(E.longplayPayments.enabled,false);
  assert.equal(s.longplay.storeEnabled,false);
  assert.equal(s.longplay.purchasesEnabled,false);
