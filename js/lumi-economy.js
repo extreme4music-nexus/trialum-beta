@@ -228,7 +228,8 @@ function purchaseDayPass(s,days){
 E.ensureLumiEconomy=ensure;
 E.transferPetLumi=transfer;
 E.longplayUseCredits=(s,value,reason)=>{ensure(s);const l=E.ensureLongplay(s),n=cap(value,1,10000000);if(l.credits<n)return fail('Потребни се '+n+' Луми.');l.credits-=n;l.ledger.push({day:s.lastDay,value:-n,reason:String(reason||'Трошење').slice(0,80),type:'spent'});return ok('Потрошени се '+n+' Луми.');};
-E.purchaseDayPass= purchaseDayPass;\nE.mergeHabitats=mergeHabitats;
+E.purchaseDayPass= purchaseDayPass;
+E.mergeHabitats=mergeHabitats;
 E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
 E.advance=advance;
 E.lumiStoreCatalog=Object.freeze([
