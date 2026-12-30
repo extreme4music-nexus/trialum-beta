@@ -198,25 +198,13 @@ function settings(s){
  '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
  '<h3>🛍️ Пазар</h3><div class="cards">'+(E.lumiStoreCatalog||[]).map(item=>'<div class="card"><b>'+esc(item.name)+'</b><p>'+item.cost+' Луми</p>'+b('Купи','lumiBuy','data-item="'+esc(item.id)+'"',s.longplay.credits<item.cost)+'</div>').join('')+'</div>'+
  '<p class="small subtle">Купените производи се ставаат во локалната залиха. Купување за вистински пари е посебно и останува недостапно додека не се интегрираат Google Play Billing, проверката на возраст и серверската потврда.</p></div>'+
- (beta?'<div class="settings-group debug-zone"><h3>🧰 '+(en?'Debugging':'Дебагирање')+'</h3>'+
+ (beta?'<details class="game-accordion"><summary>🧰 '+(en?'Debugging':'Дебагирање')+'</summary><div class="settings-group debug-zone">'+
  '<p class="small">'+(en?'Developer diagnostics are available only in the internal QA build. Time advances use Lumi. Resource and level grants are test-only.':'Дијагностиката е достапна само во интерниот QA-билд. Скоковите на денови трошат Луми. Додавањето ресурси и нивоа е само за тестирање.')+'</p>'+
  '<div class="btn-line">'+b(on?(en?'🔓 Disable test tools':'🔓 Исклучи тест-алатки'):(en?'🔒 Enable test tools':'🔒 Вклучи тест-алатки'),'debugToggle','class="'+(on?'button-gold':'')+'"')+
  (on?'<div class="notice">⚠ '+(en?'Testing changes affect this local save. Export JSON first.':'Тестните измени влијаат врз ова локално зачувување. Прво извези JSON.')+'</div>'+
  '<div class="btn-line">'+b('+1 day · 100 Lumi','debugDays','data-days="1"',s.longplay.credits<100)+b('+7 days · 500 Lumi','debugDays','data-days="7"',s.longplay.credits<500)+b('+30 days · 1,000 Lumi','debugDays','data-days="30"',s.longplay.credits<1000)+'</div>'+
  '<div class="btn-line">'+b(en?'Test resources':'Тестни ресурси','debugResources')+b(en?'Pet +5 levels':'Миленик +5 нивоа','debugPet','data-levels="5"')+b(en?'Pet +20 levels':'Миленик +20 нивоа','debugPet','data-levels="20"')+'</div>':'')+'</div>':'')+
- (beta?'<h3>🧭 '+(en?'Beta Tester Center':'Бета-тестерски центар')+'</h3>'+
- '<p class="small">'+(en?'These tools are included only in the Google Play internal-testing build. Google Play controls who can install it. Social features require a shared adult age signal; unknown, declined or managed-child profiles stay offline.':'Овие алатки се вклучени само во изданието за Google Play интерно тестирање. Google Play го контролира списокот кој може да го инсталира. Социјалните функции бараат споделен сигнал за полнолетност; непознат, одбиен или родителски управуван профил останува офлајн.')+'</p>'+
- '<div class="btn-line">'+b(en?'Export diagnostic report':'Извези краш/дијагностички извештај','exportCrashLog')+b(en?'Test local notification':'Пробај локално известување','betaNotify')+'</div>'+
- '<div class="btn-line">'+b(en?'Refresh Play Games status':'Освежи Play Games состојба','betaPgsRefresh')+b(en?'Check age signal':'Провери возрастен сигнал','socialAgeCheck')+'</div>'+
- '<div class="btn-line">'+b(en?'Check Friends service':'Провери Friends сервис','betaSocialRefresh')+'</div>'+
- '<p class="small subtle">'+(en?'The report contains app diagnostics and Play Games state; it does not read Android system logcat. No age, email or Google account identifier is sent to Trialum.':'Извештајот содржи дијагностика на апликацијата и состојба на Play Games; не чита Android системски logcat. Не се испраќаат возраст, е-пошта или Google идентификатор до Trialum.')+'</p>'+
- '<p id="crashReportFeedback" class="small" role="status" aria-live="polite"></p>'+
- '<details><summary>'+(en?'Progression test tools':'Алатки за тест на напредокот')+'</summary><p class="small">'+(en?'These actions change the current local world and permanently mark it ineligible for Play Games ranking. Export a JSON backup first.':'Овие акции го менуваат тековниот локален свет и трајно го исклучуваат од Play Games рангирање. Прво извези JSON бекап.')+'</p>'+
- b(on?(en?'🔓 Disable test mode':'🔓 Исклучи тест режим'):(en?'🔒 Enable test mode':'🔒 Вклучи тест режим'),'debugToggle','class="'+(on?'button-gold':'')+'"')+
- (on?'<div class="notice">⚠ '+(en?'Test changes affect this local save. Export JSON first.':'Тестните измени влијаат врз ова локално зачувување. Прво извези JSON.')+'</div>'+
- '<div class="btn-line">'+b('+1 day','debugDays','data-days="1"')+b('+7 days','debugDays','data-days="7"')+b('+30 days','debugDays','data-days="30"')+'</div>'+
- '<div class="btn-line">'+b(en?'Test resources':'Тестни ресурси','debugResources')+b(en?'Pet +5 levels':'Миленик +5 нивоа','debugPet','data-levels="5"')+b(en?'Pet +20 levels':'Миленик +20 нивоа','debugPet','data-levels="20"')+'</div>':'')+'</details></div>':'')+
- '<div class="settings-group"><h3>⚠ Управување со светот</h3>'+b('↻ Нов свет — избриши напредок','newGame','class="danger"')+'</div></div>';
+ ''<div class="settings-group"><h3>⚠ Управување со светот</h3>'+b('↻ Нов свет — избриши напредок','newGame','class="danger"')+'</div></div>';
 }
 function notifications(s){
  const al=E.alerts(s);
@@ -397,7 +385,7 @@ root.TrialumExpansion={
   break;
  }
  case 'transformDNA':{const target=Number(b.dataset.species),picked=[...document.querySelectorAll('[data-mutation-parent][data-mutation-species=\"'+target+'\"]:checked')].map(x=>x.dataset.mutationParent);result=E.longplayTransform(s,picked,target);break;}
- case 'lumiDayPass':result=E.purchaseDayPass(s,Number(b.dataset.days));break;\n case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;\n case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
+ case 'lumiDayPass':result=E.purchaseDayPass(s,Number(b.dataset.days));break;\n case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;\n case 'debugDays':result=E.debugAdvanceDays(s,Number(b.dataset.days));break;\n case 'debugToggle':result=E.debugToggle(s);break;\n case 'debugResources':result=E.debugGrantResources(s);break;\n case 'debugPet':result=E.debugPetLevels(s,Number(b.dataset.levels));break;\n case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
  }
  ctx.notice(result,'grow');
  }
