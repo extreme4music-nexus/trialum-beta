@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: trialum-living-world-1-5-6-prodqa
+  group: trialum-living-world-1-5-6-prodqa-recovery-1
   cancel-in-progress: true
 
 jobs:
