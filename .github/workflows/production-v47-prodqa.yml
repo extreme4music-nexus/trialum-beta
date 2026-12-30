@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           for file in js/*.js; do node --check "$file"; done
-          node --test tests/lumi-economy.test.cjs tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs
+          node --test tests/lumi-economy.test.cjs tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs tests/resource-hud.test.cjs
 
       - name: Install Android SDK 36
         run: |
