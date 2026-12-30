@@ -204,7 +204,7 @@ function settings(s){
  (on?'<div class="notice">⚠ '+(en?'Testing changes affect this local save. Export JSON first.':'Тестните измени влијаат врз ова локално зачувување. Прво извези JSON.')+'</div>'+
  '<div class="btn-line">'+b('+1 day · 100 Lumi','debugDays','data-days="1"',s.longplay.credits<100)+b('+7 days · 500 Lumi','debugDays','data-days="7"',s.longplay.credits<500)+b('+30 days · 1,000 Lumi','debugDays','data-days="30"',s.longplay.credits<1000)+'</div>'+
  '<div class="btn-line">'+b(en?'Test resources':'Тестни ресурси','debugResources')+b(en?'Pet +5 levels':'Миленик +5 нивоа','debugPet','data-levels="5"')+b(en?'Pet +20 levels':'Миленик +20 нивоа','debugPet','data-levels="20"')+'</div>':'')+'</div>':'')+
- ''<div class="settings-group"><h3>⚠ Управување со светот</h3>'+b('↻ Нов свет — избриши напредок','newGame','class="danger"')+'</div></div>';
+ '<div class="settings-group"><h3>⚠ Управување со светот</h3>'+b('↻ Нов свет — избриши напредок','newGame','class="danger"')+'</div></div>';
 }
 function notifications(s){
  const al=E.alerts(s);
