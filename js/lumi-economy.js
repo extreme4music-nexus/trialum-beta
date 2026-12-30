@@ -13,7 +13,7 @@ const original={advance:E.advance,transform:E.longplayTransform};
 function ensure(s){
  if(!s||!Array.isArray(s.pets))return s;
  const l=E.ensureLongplay(s);
- l.lumi=cap(l.lumi??l.credits,0,10000000);
+ l.lumi=cap(l.credits,0,10000000);
  l.earned=cap(l.earned,0,100000000);
  l.bankLedger=Array.isArray(l.bankLedger)?l.bankLedger:[];
  l.automation=l.automation&&typeof l.automation==='object'?l.automation:{enabled:true,offlineRate:0.25,emergencyCare:true};
