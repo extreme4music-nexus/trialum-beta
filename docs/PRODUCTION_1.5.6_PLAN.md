@@ -15,7 +15,7 @@ Implemented on the branch so far:
 - The app displays Trialum — Living World 1.5.6 while retaining Android versionCode 47.
 - Lumi-facing wallet and shop UI, local Lumi item purchases, per-pet Lumi accounts, pet-to-central transfers and simulated pet earnings are present. Existing save data is read from the prior central balance field to avoid resetting old worlds.
 - DNA transforms now offer multi-parent selection. The current rules require at least 2 parents for species 4–6, 3 for 7–8, and 4 for later lines. Parent Lumi accounts, selected food reserves, ages, pet condition, experience and lineage are combined.
-- A child records per-parent cognitive-memory ledgers, archived receipts, social/owner/world/graph context, legacy evolution notes and chat history inside a source-attributed ancestry archive. Repeated mutations append newer events to the existing ancestor record.
+- A child records per-parent cognitive-memory ledgers, archived receipts, social/owner/world/graph context and legacy evolution notes inside a source-attributed ancestry archive. Repeated mutations append newer events to the existing ancestor record. The current game has no separate chat-history store to merge.
 - Same-biome habitat merging is available with a Lumi fee and moves occupants and flora into a higher-level habitat.
 - Offline food/water automation, Lumi-funded emergency supply, a needs floor, and a fictional Lumi-funded clinic/pharmacy are available in the pet screen.
 - Time-advance progression tools charge 100 / 500 / 1,000 Lumi and are displayed inside the internal QA Debugging disclosure.
