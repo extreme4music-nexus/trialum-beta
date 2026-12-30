@@ -189,6 +189,34 @@ function mergeParents(s,sourceIds,target){
  writeLedger(s,{type:'mutation-merge',petId:primary.id,parents:ids,amount:mergedBalance});
  return ok('Мутацијата ги спои '+sources.length+' милениња. Историјата и мемориите се зачувани со потекло за секој претходник.');
 }
+function mergeHabitats(s,ids){
+ ensure(s);ids=[...new Set(Array.isArray(ids)?ids:[])];
+ if(ids.length!==2)return fail('Избери точно две живеалишта за спојување.');
+ const pair=ids.map(id=>s.habitats.find(h=>h.id===id));
+ if(pair.some(x=>!x)||pair[0].id===pair[1].id)return fail('Избраните живеалишта не се валидни.');
+ const [a,b]=pair;if(a.biome!==b.biome)return fail('За сега може да се спојат само живеалишта од ист биом.');
+ const level=Math.max(1,a.evolutionLevel||1,b.evolutionLevel||1),cost=100*level;
+ if(s.longplay.credits<cost)return fail('Спојувањето чини '+cost+' Луми.');
+ const newLevel=level+1,newId='hab-merge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+ const merged=JSON.parse(JSON.stringify(a));merged.id=newId;
+ merged.name=(a.name+' + '+b.name).slice(0,60);merged.evolutionLevel=newLevel;
+ merged.capacity=Math.min(500,Math.max(1,(a.capacity||0)+(b.capacity||0)+Math.ceil((a.capacity||0)*.15)));
+ merged.floraSlots=Math.min(150,(a.floraSlots||6)+(b.floraSlots||6));
+ merged.dayActions=Math.max(a.dayActions||0,b.dayActions||0);
+ const avg=(x,y)=>Math.round(((Number(x)||0)+(Number(y)||0))/2*10)/10;
+ merged.chem={ph:avg(a.chem?.ph,b.chem?.ph),temp:avg(a.chem?.temp,b.chem?.temp),oxygen:avg(a.chem?.oxygen,b.chem?.oxygen),toxins:Math.max(0,avg(a.chem?.toxins,b.chem?.toxins)-3)};
+ merged.minerals={macro:avg(a.minerals?.macro,b.minerals?.macro),micro:avg(a.minerals?.micro,b.minerals?.micro)};
+ merged.cleanliness=Math.max(0,avg(a.cleanliness,b.cleanliness));
+ merged.flora=[...(a.flora||[]),...(b.flora||[])].slice(0,merged.floraSlots);
+ const occupants=s.pets.filter(p=>ids.includes(p.habitatId));
+ if(occupants.reduce((sum,p)=>sum+E.loadOf(p),0)>merged.capacity)return fail('Новиот биосвет нема доволен капацитет за милениците.');
+ const paid=E.longplayUseCredits(s,cost,'Спојување живеалишта');if(!paid.ok)return paid;
+ for(const pet of occupants)pet.habitatId=newId;
+ s.habitats=s.habitats.filter(h=>!ids.includes(h.id));s.habitats.push(merged);
+ if(ids.includes(s.activeHabitat))s.activeHabitat=newId;
+ writeLedger(s,{type:'habitat-merge',habitatId:newId,parents:ids,amount:cost});
+ return ok('Живеалиштата се споија во '+merged.name+' · ниво '+newLevel+'. Милениците и флората се префрлени.');
+}
 function purchaseDayPass(s,days){
  const cost={1:100,7:500,30:1000}[Number(days)];
  if(!cost)return fail('Избери +1, +7 или +30 дена.');
@@ -200,7 +228,7 @@ function purchaseDayPass(s,days){
 E.ensureLumiEconomy=ensure;
 E.transferPetLumi=transfer;
 E.longplayUseCredits=(s,value,reason)=>{ensure(s);const l=E.ensureLongplay(s),n=cap(value,1,10000000);if(l.credits<n)return fail('Потребни се '+n+' Луми.');l.credits-=n;l.ledger.push({day:s.lastDay,value:-n,reason:String(reason||'Трошење').slice(0,80),type:'spent'});return ok('Потрошени се '+n+' Луми.');};
-E.purchaseDayPass= purchaseDayPass;
+E.purchaseDayPass= purchaseDayPass;\nE.mergeHabitats=mergeHabitats;
 E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
 E.advance=advance;
 E.lumiStoreCatalog=Object.freeze([
