@@ -73,7 +73,7 @@ function answer(question,s,p,opts={}){
  }
  const matches=match(q,{limit:1,lang:'en'});
  if(matches.length)return matches[0].summary+" Next: "+matches[0].steps[0];
- return "I don't have a reliable answer for that yet. Ask me about food, credits, research, plants, habitats, or what to do next. You can also open the offline Player Guide.";
+ return "I don't have a reliable answer for that yet. Ask me about food, Lumi, research, plants, habitats, or what to do next. You can also open the offline Player Guide.";
 }
 function forModel(prompt,{limit=2,language='en'}={}) {
  return match(prompt,{limit,lang:language}).map(e=>({id:e.id,version:e.version,
