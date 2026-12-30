@@ -157,8 +157,7 @@ function mergeMemory(desc,sources){
   const seen=new Set((prior.eventLedger||[]).map(e=>e.originPetId+':'+e.eventId));
   for(const event of row.eventLedger||[])if(!seen.has(event.originPetId+':'+event.eventId)){prior.eventLedger.push(event);seen.add(event.originPetId+':'+event.eventId);}
   prior.receiptRuns=[...(prior.receiptRuns||[]),...(row.receiptRuns||[])];
-  const oldLegacy=JSON.stringify(prior.legacyEvolutionMemories||[]),newLegacy=JSON.stringify(row.legacyEvolutionMemories||[]);
-  if(oldLegacy!==newLegacy)prior.legacyEvolutionMemories=[...(prior.legacyEvolutionMemories||[]),...(row.legacyEvolutionMemories||[])];
+  prior.legacyEvolutionMemories=[...new Map([...(prior.legacyEvolutionMemories||[]),...(row.legacyEvolutionMemories||[])].map(memory=>[JSON.stringify(memory),memory])).values()];
   prior.archivedReceipts={...(prior.archivedReceipts||{}),...(row.archivedReceipts||{})};
   prior.legacyEvolutionMemories=[...(prior.legacyEvolutionMemories||[]),...(row.legacyEvolutionMemories||[])];
   prior.chatHistory=[...(prior.chatHistory||[]),...(row.chatHistory||[])];
