@@ -172,9 +172,9 @@ function mergeParents(s,sourceIds,target){
  if(sources.length!==ids.length||sources.some(p=>p.species!==req.source||E.evolutionProgress(p).level<(req.sourceLevel||1)))
   return fail('Избраните миленици мора да бидат од истата претходна линија и да го достигнале потребното ниво.');
  const sourceIdentity=sources.map(p=>({petId:p.id,name:p.name,species:p.species,level:E.evolutionProgress(p).level,birthDay:p.birthDay}));
- ensure(s);
  const mutationCost=50+Number(target)*25;
- if(s.longplay.credits<mutationCost)return fail('ДНК-мутацијата чини '+mutationCost+' Луми од централната ризница.');
+ if((Number(s?.longplay?.credits)||0)<mutationCost)return fail('ДНК-мутацијата чини '+mutationCost+' Луми од централната ризница.');
+ ensure(s);
  const primary=sources[0];
  const result=original.transform(s,primary.id,target);if(!result?.ok)return result;
  const mutationPaid=E.longplayUseCredits(s,mutationCost,'ДНК-мутација ниво '+target);if(!mutationPaid.ok)return mutationPaid;
