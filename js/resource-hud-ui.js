@@ -94,7 +94,15 @@ function open(s,key,callbacks){
  });
  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
  document.body.appendChild(dialog);
- if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+ try{
+  if(typeof dialog.showModal==='function')dialog.showModal();
+  else throw Error('native_dialog_unavailable');
+ }catch(_){
+  dialog.setAttribute('open','');
+  dialog.style.position='fixed';dialog.style.zIndex='2147483647';
+  dialog.style.left='50%';dialog.style.top='50%';dialog.style.transform='translate(-50%,-50%)';
+  dialog.style.margin='0';dialog.style.maxWidth='94vw';dialog.style.maxHeight='86vh';
+ }
  dialog.querySelector('[data-resource-close]')?.focus();
  return true;
 }
