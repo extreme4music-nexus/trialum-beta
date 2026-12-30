@@ -137,7 +137,17 @@ function mergeMemory(desc,sources){
   const sourceMemory=api.ensure(p);
   for(const prior of sourceMemory.ancestralMemories||[])if(prior&&typeof prior.petId==='string'&&!existing.has(prior.petId)){m.ancestralMemories.push(JSON.parse(JSON.stringify(prior)));existing.add(prior.petId);}
  }
- for(const row of sourceRows)if(!existing.has(row.petId)){m.ancestralMemories.push(row);existing.add(row.petId);}
+ for(const row of sourceRows){
+  const prior=m.ancestralMemories.find(x=>x.petId===row.petId);
+  if(!prior){m.ancestralMemories.push(row);existing.add(row.petId);continue;}
+  const seen=new Set((prior.eventLedger||[]).map(e=>e.originPetId+':'+e.eventId));
+  for(const event of row.eventLedger||[])if(!seen.has(event.originPetId+':'+event.eventId)){prior.eventLedger.push(event);seen.add(event.originPetId+':'+event.eventId);}
+  prior.receiptRuns=[...(prior.receiptRuns||[]),...(row.receiptRuns||[])];
+  prior.archivedReceipts={...(prior.archivedReceipts||{}),...(row.archivedReceipts||{})};
+  prior.legacyEvolutionMemories=[...(prior.legacyEvolutionMemories||[]),...(row.legacyEvolutionMemories||[])];
+  prior.chatHistory=[...(prior.chatHistory||[]),...(row.chatHistory||[])];
+  prior.mind={...(prior.mind||{}),...(row.mind||{})};
+ }
  m.ancestralMemories.sort((a,b)=>String(a.petId).localeCompare(String(b.petId)));
  m.migrationMetadata={...m.migrationMetadata,origin:'mutation-merge',mergedFrom:sources.map(x=>x.id),mergedAtDay:desc.birthDay};
 }
