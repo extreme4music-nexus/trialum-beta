@@ -134,11 +134,7 @@ function pets(s){
  b('Резерва 1 порција','careReserve','data-reserve="1"')+b('Резерва 3 порции','careReserve','data-reserve="3"')+b('Резерва 5 порции','careReserve','data-reserve="5"')+
  '<details class="game-accordion"><summary>🧬 Лоза и мемории на претходниците ('+ancestors.length+')</summary>'+
  (ancestors.length?'<div class="cards">'+ancestors.map(a=>'<article class="card"><b>'+esc(a.name||a.petId)+'</b><p>'+esc(E.SPECIES[a.species]?.name||'Претходен вид')+' · ID '+esc(a.petId)+'</p><p>'+((a.eventLedger||[]).length)+' настани · '+((a.receiptRuns||[]).reduce((n,x)=>n+(x.hashes?.length||0)/16,0))+' архивирани записи · '+((a.chatHistory||[]).length)+' разговорни записи</p></article>').join('')+'</div>':'<p class="small subtle">Сè уште нема споени претходници.</p>')+'</details>'+
- '<h3>🏥 Амбуланта и аптека</h3><p>Виртуелно здравје '+Math.round(p.health??100)+'% · состојба '+esc(p.illness||'добра')+'. Препаратите се само за игра и не се медицински совет.</p>'+
- b('👩‍⚕️ Преглед · 20 Луми','clinicVisit','',s.longplay.credits<20&&wallet.balance<20)+
- '<div class="cards">'+(E.petMedicines||[]).map(m=>'<div class="card"><b>💊 '+esc(m.name)+'</b><p>'+m.cost+' Луми · во залиха '+(p.medicineInventory?.[m.id]||0)+'</p>'+
- b('Купи','pharmacyBuy','data-medicine="'+m.id+'"',s.longplay.credits<m.cost&&wallet.balance<m.cost)+
- b('Примени','pharmacyUse','data-medicine="'+m.id+'"',(p.medicineInventory?.[m.id]||0)<1)+'</div>').join('')+'</div>'+
+ '<h3>🩺 Виртуелен доктор и аптека</h3><p>Отвори ги посебните екрани за преглед и лични препарати.</p>'+b('👩‍⚕️ Доктор','commerceNavigate','data-page="clinic"')+b('💊 Аптека','commerceNavigate','data-page="pharmacy"')+
  '</section>':'')+'<div id="selectedPetMount"></div><details class="game-accordion"><summary>🎓 Обука за избраниот миленик</summary><p class="desc">Вештините се отклучуваат постепено — поради сè потешките епохи, високите тренинзи бараат месеци развој.</p><div class="cards">'+training+'</div></details>'+
  (p?(root.TrialumPetChat?.render?.(s,p)||''):'')+
  '<h3>🚚 Преселба меѓу биосветови</h3><div class="btn-line">'+s.habitats.map(h=>b('↔ '+esc(h.name),'transfer','data-id="'+esc(h.id)+'"',!p||p.habitatId===h.id)).join('')+'</div>'+
@@ -213,7 +209,7 @@ function settings(s){
  '<p class="small subtle">'+(en?'All Lumi currently used in the game are earned through gameplay.':'Сите Луми што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
  '<div class="settings-group lumi-wallet"><h3>✨ Луми · валута на Trialum</h3><p>Централна ризница: <b>'+fmt(s.longplay.credits)+' Луми</b> · заработани во играта: '+fmt(s.longplay.earned)+'. Луми се виртуелни, не се криптовалута и не се откупуваат за пари.</p>'+
  '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
- '<h3>🛍️ Пазар</h3><div class="cards">'+(E.lumiStoreCatalog||[]).map(item=>'<div class="card"><b>'+esc(item.name)+'</b><p>'+item.cost+' Луми</p>'+b('Купи','lumiBuy','data-item="'+esc(item.id)+'"',s.longplay.credits<item.cost)+'</div>').join('')+'</div>'+
+ '<h3>🛒 Супермаркет</h3><p>Каталог, категории, локации на залиха и лични предмети.</p>'+b('Отвори супермаркет','commerceNavigate','data-page="market"',false,'primary')+
  '<p class="small subtle">Купените производи се ставаат во локалната залиха. Купување за вистински пари е посебно и останува недостапно додека не се интегрираат Google Play Billing, проверката на возраст и серверската потврда.</p></div>'+
  (beta?'<details class="game-accordion"><summary>🧰 '+(en?'Debugging':'Дебагирање')+'</summary><div class="settings-group debug-zone">'+
  '<p class="small">'+(en?'Developer diagnostics are available only in the internal QA build. Time advances use Lumi. Resource and level grants are test-only.':'Дијагностиката е достапна само во интерниот QA-билд. Скоковите на денови трошат Луми. Додавањето ресурси и нивоа е само за тестирање.')+'</p>'+

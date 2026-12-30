@@ -16,6 +16,14 @@ function ensure(s){
  l.lumi=cap(l.credits,0,10000000);
  l.earned=cap(l.earned,0,100000000);
  l.bankLedger=Array.isArray(l.bankLedger)?l.bankLedger:[];
+ l.inventory=l.inventory&&typeof l.inventory==='object'&&!Array.isArray(l.inventory)?l.inventory:{};
+ l.inventoryLocations=l.inventoryLocations&&typeof l.inventoryLocations==='object'?l.inventoryLocations:{central:l.inventory,pets:{}};
+ l.inventoryLocations.central=l.inventoryLocations.central&&typeof l.inventoryLocations.central==='object'?l.inventoryLocations.central:l.inventory;
+ l.inventory=l.inventoryLocations.central;
+ l.inventoryLocations.pets=l.inventoryLocations.pets&&typeof l.inventoryLocations.pets==='object'?l.inventoryLocations.pets:{};
+ l.storeLedger=Array.isArray(l.storeLedger)?l.storeLedger:[];
+ l.customStoreCatalog=Array.isArray(l.customStoreCatalog)?l.customStoreCatalog:[];
+ for(const p of s.pets)if(!l.inventoryLocations.pets[p.id]||typeof l.inventoryLocations.pets[p.id]!=='object')l.inventoryLocations.pets[p.id]={};
  l.automation=l.automation&&typeof l.automation==='object'?l.automation:{enabled:true,waterEnabled:true,offlineRate:0.25,emergencyCare:true};
  for(const p of s.pets){
   p.lumiAccount=p.lumiAccount&&typeof p.lumiAccount==='object'?p.lumiAccount:{balance:0,earned:0,spent:0};
@@ -284,21 +292,54 @@ E.mergeHabitats=mergeHabitats;
 E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
 E.lumiMutationCost=target=>50+Number(target)*25;
 E.advance=advance;
-E.lumiStoreCatalog=Object.freeze([
- {id:'seed-kit',name:'Семиња за градина',kind:'garden',cost:35},
- {id:'fruit-box',name:'Овошје за складиште',kind:'food',cost:24},
- {id:'vegetable-box',name:'Зеленчук за складиште',kind:'food',cost:24},
- {id:'pet-toy',name:'Играчка за милениче',kind:'toy',cost:60},
- {id:'pet-clothing',name:'Облека за милениче',kind:'clothing',cost:90},
- {id:'care-kit',name:'Пакет за здравје',kind:'care',cost:45}
+const BASE_STORE=Object.freeze([
+ {id:'seed-kit',name:'Семиња за градина',kind:'garden',category:'garden',cost:35,image:3,storage:'Централен магацин',description:'Семиња за расадникот и активните градинарски леи.'},
+ {id:'fruit-box',name:'Кутија со овошје',kind:'food',category:'food',cost:24,image:0,storage:'Стовариште · ладилник',recipeId:'lumen',portions:6,description:'Шест порции овошна формула за канонскиот магацин.'},
+ {id:'vegetable-box',name:'Кутија со зеленчук',kind:'food',category:'food',cost:24,image:0,storage:'Стовариште · полица',recipeId:'verdant',portions:6,description:'Шест порции зеленчукова формула за канонскиот магацин.'},
+ {id:'pet-toy',name:'Мека играчка',kind:'toy',category:'toys',cost:60,image:1,storage:'Централна залиха → лична залиха',description:'Играчка што може да се додели на избрано милениче.'},
+ {id:'pet-clothing',name:'Тиркизна јакничка',kind:'clothing',category:'clothing',cost:90,image:2,storage:'Централна залиха → лична залиха',description:'Облека за колекцијата на избрано милениче.'},
+ {id:'care-kit',name:'Пакет за благосостојба',kind:'care',category:'care',cost:45,image:4,storage:'Централна залиха → лична залиха',description:'Залиха за понатамошни виртуелни грижи.'},
+ {id:'habitat-crystal',name:'Кристал за живеалиште',kind:'habitat',category:'other',cost:70,image:5,storage:'Централна залиха → лична залиха',description:'Декоративен елемент за идните домови на милениците.'}
 ]);
-E.lumiPurchase=function(s,itemId){
- ensure(s);const item=E.lumiStoreCatalog.find(x=>x.id===itemId);if(!item)return fail('Непознат производ.');
- const l=E.ensureLongplay(s);if(l.credits<item.cost)return fail('Недоволно Луми.');
- const r=E.longplayUseCredits(s,item.cost,'Продавница: '+item.name);if(!r.ok)return r;
- l.inventory=l.inventory&&typeof l.inventory==='object'?l.inventory:{};l.inventory[item.id]=(l.inventory[item.id]||0)+1;
- writeLedger(s,{type:'store-purchase',itemId:item.id,amount:item.cost});
- return ok(item.name+' е додадено во залихата.');
-};
+const STORE_CATEGORIES=new Set(['food','clothing','toys','garden','care','other']);
+function storeItems(s){ensure(s);const custom=E.ensureLongplay(s).customStoreCatalog.filter(x=>x&&typeof x==='object');return [...BASE_STORE,...custom.filter(x=>!BASE_STORE.some(b=>b.id===x.id))];}
+function registerStoreItem(s,d){
+ ensure(s);if(!d||typeof d!=='object')return fail('Производот не е валиден.');
+ const id=String(d.id||'').trim(),name=String(d.name||'').trim(),category=String(d.category||'other'),cost=Number(d.cost),image=Number(d.image);
+ if(!/^[a-z0-9][a-z0-9_-]{1,48}$/i.test(id)||name.length<2||name.length>64||!STORE_CATEGORIES.has(category)||!Number.isSafeInteger(cost)||cost<1||cost>1000000||!Number.isInteger(image)||image<0||image>5)return fail('Провери ID, име, категорија, цена и слика на производот.');
+ if(storeItems(s).some(x=>x.id===id))return fail('Веќе постои производ со ова ID.');
+ const item={id,name,kind:category,category,cost,image,storage:String(d.storage||'Централна залиха').slice(0,80),description:String(d.description||'').slice(0,180)};
+ if(category==='food'){const recipeId=String(d.recipeId||''),portions=Number(d.portions||1);if(!(E.foodRecipes||[]).some(x=>x.id===recipeId)||!Number.isInteger(portions)||portions<1||portions>1000)return fail('Храната мора да се врзе со постоечки рецепт и валиден број порции.');item.recipeId=recipeId;item.portions=portions;}
+ E.ensureLongplay(s).customStoreCatalog.push(item);return ok(item.name+' е додаден во каталогот.');
+}
+function storePurchase(s,itemId,quantity=1){
+ ensure(s);const item=storeItems(s).find(x=>x.id===itemId),qty=Number(quantity);if(!item)return fail('Непознат производ.');if(!Number.isInteger(qty)||qty<1||qty>99)return fail('Количината мора да биде од 1 до 99.');
+ const amount=item.cost*qty;if(!Number.isSafeInteger(amount))return fail('Вкупната цена е невалидна.');
+ const l=E.ensureLongplay(s);if(l.credits<amount)return fail('Недоволно Луми.');
+ const paid=E.longplayUseCredits(s,amount,'Супермаркет: '+item.name+' ×'+qty);if(!paid.ok)return paid;
+ let location='central',portions=0;
+ if(item.category==='food'){
+  const recipe=(E.foodRecipes||[]).find(x=>x.id===item.recipeId);portions=(Number(item.portions)||1)*qty;
+  if(!recipe){E.longplayCredits(s,amount,'Враќање на невалидна нарачка');return fail('Рецептот за оваа храна повеќе не постои.');}
+  s.foodFactory=s.foodFactory&&typeof s.foodFactory==='object'?s.foodFactory:{stock:{}};s.foodFactory.stock=s.foodFactory.stock&&typeof s.foodFactory.stock==='object'?s.foodFactory.stock:{};
+  s.foodFactory.stock[item.recipeId]=cap(s.foodFactory.stock[item.recipeId],0,100000000)+portions;root.TrialumWarehouseInventory?.reconcileOne?.(s,item.recipeId,true);location=item.recipeId==='lumen'?'food-warehouse:cold':'food-warehouse:rack';
+ }else l.inventory[item.id]=cap(l.inventory[item.id],0,100000000)+qty;
+ const entry={type:'store-purchase',itemId:item.id,quantity:qty,amount,location,recipeId:item.recipeId||null,portions};l.storeLedger.push({day:s.lastDay,at:Date.now(),...entry});if(l.storeLedger.length>1000)l.storeLedger.splice(0,l.storeLedger.length-1000);writeLedger(s,entry);
+ return ok(item.category==='food'?qty+' × '+item.name+' се внесени во магацинот ('+portions+' порции).':qty+' × '+item.name+' е заведено во централната залиха.');
+}
+function moveStoreItem(s,itemId,petId,quantity=1,direction='assign'){
+ ensure(s);const item=storeItems(s).find(x=>x.id===itemId),p=s?.pets?.find(x=>x.id===petId),qty=Number(quantity);if(!item||!p)return fail('Избери валиден производ и милениче.');
+ if(item.category==='food')return fail('Храната се движи преку Стовариштето за храна.');if(!Number.isInteger(qty)||qty<1||qty>99)return fail('Количината мора да биде од 1 до 99.');
+ const l=E.ensureLongplay(s),personal=l.inventoryLocations.pets[p.id]||(l.inventoryLocations.pets[p.id]={});
+ if(direction==='assign'){if((l.inventory[item.id]||0)<qty)return fail('Нема толку производи во централната залиха.');l.inventory[item.id]-=qty;personal[item.id]=cap(personal[item.id],0,100000000)+qty;}
+ else if(direction==='return'){if((personal[item.id]||0)<qty)return fail('Нема толку производи во личната залиха на миленичето.');personal[item.id]-=qty;l.inventory[item.id]=cap(l.inventory[item.id],0,100000000)+qty;}
+ else return fail('Непознато движење на производ.');
+ const entry={type:direction==='assign'?'store-assigned':'store-returned',itemId:item.id,petId:p.id,quantity:qty,from:direction==='assign'?'central':'pet',to:direction==='assign'?'pet':'central'};
+ l.storeLedger.push({day:s.lastDay,at:Date.now(),...entry});if(l.storeLedger.length>1000)l.storeLedger.splice(0,l.storeLedger.length-1000);writeLedger(s,entry);
+ return ok(direction==='assign'?qty+' × '+item.name+' е префрлено во личната залиха на '+p.name+'.':qty+' × '+item.name+' е вратено во централната залиха.');
+}
+E.lumiStoreCatalog=BASE_STORE;E.lumiStoreItems=storeItems;E.lumiRegisterStoreItem=registerStoreItem;E.lumiPurchase=storePurchase;E.lumiMoveStoreItem=moveStoreItem;
+E.lumiInventoryLocations=s=>{ensure(s);return JSON.parse(JSON.stringify(E.ensureLongplay(s).inventoryLocations));};E.lumiEnsure=ensure;
 E.longplayDailyCare=dailyCare;
+
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -214,9 +214,13 @@ function renderTab(){
  const panel=el('selectedPanel'),aside=document.querySelector('aside.right-col');
  if(panel&&aside&&panel.parentElement!==aside)aside.appendChild(panel);
  try{
-  const newer=X?.render(tab,s);
-  if(newer!==null&&newer!==undefined)el('tabContent').innerHTML=newer;
-  else el('tabContent').innerHTML=tab==='lab'?labTab():tab==='pets'?petsTab():tab==='habitats'?habitatsTab():tab==='plants'?plantsTab():tab==='friends'?friendsTab():diaryTab();
+  const commerce=globalThis.TrialumCommerceUI?.render(tab,s);
+  if(commerce!==null&&commerce!==undefined)el('tabContent').innerHTML=commerce;
+  else{
+   const newer=X?.render(tab,s);
+   if(newer!==null&&newer!==undefined)el('tabContent').innerHTML=newer;
+   else el('tabContent').innerHTML=tab==='lab'?labTab():tab==='pets'?petsTab():tab==='habitats'?habitatsTab():tab==='plants'?plantsTab():tab==='friends'?friendsTab():diaryTab();
+  }
  }catch(error){
   console.error('Trialum tab:',tab,error);
   el('tabContent').innerHTML='<div class="tab-main"><h2>⚠️ Проблем со мени</h2><p>Грешката е пријавена во конзолата. Другите менија остануваат достапни.</p><button data-tab="more">‹ Назад кон мени</button></div>';
@@ -386,6 +390,7 @@ function doAction(button){if(restoring||restoreRecoveryBlocked)return;const acti
  if(action==='pgAiBackgroundToggle'){globalThis.TrialumPlaygroundAI?.toggleBackground?.(s,toast,scheduleSave,render);return;}
  if(action==='pgAiForget'){globalThis.TrialumPlaygroundAI?.forget?.(s,toast,scheduleSave,render);return;}
  let result=null,sound='tap';
+ if(globalThis.TrialumCommerceUI?.can?.(action)){globalThis.TrialumCommerceUI.handle(action,button,s,{notice,toast,scheduleSave,render,chooseTab});return;}
  if(X?.can(action)){
   if(['debugToggle','debugDays','debugResources','debugPet'].includes(action)){
    // Locally modified test worlds can never rank on Google Play Games.

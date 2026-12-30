@@ -82,3 +82,25 @@ test('clinic and pharmacy spend only available Lumi and apply inventory once',()
  assert.equal(p.medicineInventory['recovery-tonic'],0);
 });
 console.log('TRIALUM LUMI ECONOMY TESTS PASSED');
+
+test('supermarket purchases food into canonical warehouse and records its location',()=>{
+ const s=makeWorld();s.foodFactory={stock:{}};
+ assert.equal(E.lumiPurchase(s,'fruit-box',2).ok,true);assert.equal(s.foodFactory.stock.lumen,12);
+ const a=global.TrialumWarehouseInventory.allocation(s,'lumen');
+ assert.equal(a.stock,12);assert.equal(a.bins.rack+a.bins.cold+a.bins.packing,12);
+ assert.equal(s.longplay.storeLedger.at(-1).location,'food-warehouse:cold');
+});
+test('store items move between central and pet inventory without duplication',()=>{
+ const s=makeWorld();s.longplay.credits=1000;
+ assert.equal(E.lumiPurchase(s,'pet-toy',2).ok,true);
+ assert.equal(E.lumiMoveStoreItem(s,'pet-toy','pet-a',1,'assign').ok,true);
+ assert.equal(s.longplay.inventory['pet-toy'],1);assert.equal(s.longplay.inventoryLocations.pets['pet-a']['pet-toy'],1);
+ assert.equal(E.lumiMoveStoreItem(s,'pet-toy','pet-a',1,'return').ok,true);
+ assert.equal(s.longplay.inventory['pet-toy'],2);assert.equal(s.longplay.inventoryLocations.pets['pet-a']['pet-toy'],0);
+ assert.equal(s.longplay.storeLedger.filter(x=>x.itemId==='pet-toy').length,3);
+});
+test('catalog accepts validated future products and blocks duplicate IDs',()=>{
+ const s=makeWorld(),item={id:'moon-pillow',name:'Moon pillow',category:'other',cost:80,image:5,storage:'Central stock'};
+ assert.equal(E.lumiRegisterStoreItem(s,item).ok,true);assert.equal(E.lumiStoreItems(s).some(x=>x.id===item.id),true);
+ assert.equal(E.lumiRegisterStoreItem(s,item).ok,false);
+});
