@@ -31,14 +31,14 @@ function describe(s,key){
  }
  if(key==='credits'){
   const l=s.longplay;
-  return {key,title:t('Earned game credits','Заработени кредити'),icon:'💠',value:l.credits,
+  return {key,title:t('Earned Lumi','Заработени Луми'),icon:'💠',value:l.credits,
    summary:t('Credits come from gameplay, not purchases in this beta. One action can be restored for one credit in the contextual action popup.',
-    'Во оваа бета кредитите се заработуваат со играње. Една акција се дополнува за еден кредит преку контекстуалниот HUD.'),
+    'Луми се заработуваат со играње. Преку контекстуалниот HUD може да се потрошат за обновување акции.'),
    facts:[t('Total earned','Вкупно заработени')+': '+fmt(l.earned),
     t('Available to spend','Расположиви')+': '+fmt(l.credits),
-    t('Recent credit movements','Последни движења')+': '+
+    t('Recent Lumi movements','Последни движења')+': '+
      (Array.isArray(l.ledger)?l.ledger.slice(-3).reverse().map(x=>(x.value>0?'+':'')+x.value+' ('+String(x.reason||'').slice(0,40)+')').join(' · '):'—')],
-   destination:'pets',action:t('Train pets to earn credits','Тренирај миленичиња за кредити')};
+   destination:'pets',action:t('Train pets to earn Lumi','Тренирај миленичиња за Луми')};
  }
  if(key==='molecules'){
   return {key,title:t('Molecules','Молекули'),icon:'⚗️',value:s.compounds,
