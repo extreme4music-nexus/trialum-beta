@@ -35,7 +35,8 @@ function describe(s,key){
    summary:t('Lumi are earned through gameplay and cannot be cashed out. One action can be restored for one Lumi in the contextual action popup.',
     'Луми се заработуваат со играње и не можат да се откупат за пари. Преку контекстуалниот HUD може да се потрошат за обновување акции.'),
    facts:[t('Total earned','Вкупно заработени')+': '+fmt(l.earned),
-    t('Available to spend','Расположиви')+': '+fmt(l.credits),
+    t('Central treasury','Централна ризница')+': '+fmt(l.credits),
+    ...s.pets.map(p=>String(p.name||t('Pet','Миленик'))+' · '+t('personal account','лична сметка')+': '+fmt(p.lumiAccount?.balance||0)),
     t('Recent Lumi movements','Последни движења')+': '+
      (Array.isArray(l.ledger)?l.ledger.slice(-3).reverse().map(x=>(x.value>0?'+':'')+x.value+' ('+String(x.reason||'').slice(0,40)+')').join(' · '):'—')],
    destination:'pets',action:t('Open Lumi and pet accounts','Отвори Луми и сметки на милениците'),packs:root.TrialumBillingCatalog?.list?.()||[]};
