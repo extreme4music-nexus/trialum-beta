@@ -1,7 +1,7 @@
 /* TRIALUM 1.4 v44: working navigation, debug days and resource HUD */
 (()=>{'use strict';
 const E=TrialumEngine,S=TrialumStorage,A=TrialumAudio,W=TrialumWorld,P=globalThis.TrialumPeer,X=globalThis.TrialumExpansion,G=globalThis.TrialumPlayGames,M=globalThis.TrialumMind,O=globalThis.TrialumOnboarding,Theme=globalThis.TrialumTheme,Social=globalThis.TrialumSocial,PG=globalThis.TrialumPlayground,Shared=globalThis.TrialumShared,Messages=globalThis.TrialumMessages,Presence=globalThis.TrialumPresence,TopUp=globalThis.TrialumActionTopUp,DayPassUI=globalThis.TrialumDayPassUI,ResourceHUD=globalThis.TrialumResourceHUD,GuideUI=globalThis.TrialumGuideUI,el=id=>document.getElementById(id);
-let s=null,tab='lab',toastTimer,saveTimer,alertsSeen=new Set(),saving=false,restoring=false,restoreRecoveryBlocked=false,peerOutgoing='',peerIncoming='',peerMode='internet';
+let s=null,tab='lab',renderedTab=null,toastTimer,saveTimer,alertsSeen=new Set(),saving=false,restoring=false,restoreRecoveryBlocked=false,peerOutgoing='',peerIncoming='',peerMode='internet';
 // Scroll-intent state belongs to the home scene only, not other screens.
 let compact=false,scrollIntent=0,gesturePixels=0,lastFingerY=null;
  let lastBackupFeedback=null,lastAutoRescueAt=0,rescueWarningShown=false;
@@ -185,8 +185,31 @@ function friendsTab(){const guest=P?.remote(),connected=P?.connected(),ps=s.frie
  '<h3>Мои пријатели ('+ps.length+')</h3>'+(ps.length?ps.map(f=>'<div class="friend-item">💠 '+safe(f.name)+' <span class="small subtle">· последно поврзување '+new Date(f.lastSeen).toLocaleDateString('mk-MK')+'</span></div>').join(''):'<p class="subtle">Сѐ уште немаш зачувани пријатели. Поврзи се и допри „Додај“.</p>')+'</div>';
  return (Social?.render()||'')+'<details class="card"><summary>Напредно: стар рачен P2P режим (непотврден идентитет)</summary><p class="small subtle">Овој режим е само за тестирање; не го користи за приватни информации или заработка на награди.</p>'+oldP2P+'</details>';
 }
+function detailSnapshot(container){
+ if(!container)return[];
+ const counts=new Map(),open=[];
+ for(const item of container.querySelectorAll('details')){
+  const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\\s+/g,' ').trim();
+  if(!label)continue;
+  const index=counts.get(label)||0;counts.set(label,index+1);
+  if(item.open)open.push({label,index});
+ }
+ return open;
+}
+function restoreDetails(container,snapshot){
+ if(!container||!snapshot?.length)return;
+ const counts=new Map(),lookup=new Map();
+ for(const item of container.querySelectorAll('details')){
+  const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\\s+/g,' ').trim();
+  if(!label)continue;
+  const index=counts.get(label)||0;counts.set(label,index+1);lookup.set(label+'\\u0000'+index,item);
+ }
+ for(const item of snapshot){const match=lookup.get(item.label+'\\u0000'+item.index);if(match)match.open=true;}
+}
 function renderTab(){
  if(!s)return;
+ const tabContent=el('tabContent');
+ const openDetails=renderedTab===tab?detailSnapshot(tabContent):[];
  // Care UI has only one owner: the Pets screen. Move it out before repainting.
  const panel=el('selectedPanel'),aside=document.querySelector('aside.right-col');
  if(panel&&aside&&panel.parentElement!==aside)aside.appendChild(panel);
@@ -202,6 +225,7 @@ function renderTab(){
  const mount=el('selectedPetMount');
  if(tab==='pets'&&mount&&panel)mount.appendChild(panel);
  globalThis.TrialumI18n?.translateDOM?.(el('tabContent'));
+ restoreDetails(el('tabContent'),openDetails);renderedTab=tab;
  if(tab==='pets')globalThis.TrialumPetChat?.scroll?.();
  if(tab==='playground')PG?.mount(s,{onSelect:id=>{const r=PG.replay(s,id);if(r.ok)toast(r.message);},onNotice:toast,onRender:renderTab});
  if(tab==='shared')globalThis.TrialumSharedScene?.mount?.();
