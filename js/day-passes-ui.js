@@ -24,7 +24,7 @@ function render(){
  dialog.innerHTML='<div class="day-pass-body">'+
   '<header class="action-refill-head"><h2>📅 '+t('Game day passes','Купони за денови')+'</h2>'+
   '<button type="button" data-day-close aria-label="Close">×</button></header>'+
-  '<div class="action-refill-stats"><span>💠 '+t('Credits','Кредити')+' <b>'+state.credits+'</b></span>'+
+  '<div class="action-refill-stats"><span>💠 '+t('Lumi','Луми')+' <b>'+state.credits+'</b></span>'+
   '<span>🎟️ '+t('Saved passes','Зачувани купони')+' <b>'+state.available+'</b></span></div>'+
   '<p>'+t('Buy a pack now and skip days whenever you choose. No package is used automatically.','Купи пакет сега и користи ги деновите кога сакаш. Пакетот не се троши автоматски.')+'</p>'+
   '<h3>'+t('Buy day passes','Купи купони за денови')+'</h3><div class="day-pass-pack-grid">'+rows+'</div>'+
@@ -35,8 +35,8 @@ function render(){
   (choices.length?'<div class="day-pass-use-grid">'+choices.map(n=>'<button type="button" data-day-use="'+n+'">'+t('Skip','Прескокни')+' '+n+' '+t(n===1?'day':'days',n===1?'ден':'дена')+'</button>').join('')+'</div>':
     '<p class="small">'+t('No day passes owned. Purchase a package first.','Немаш зачувани купони. Прво купи пакет.')+'</p>')+
   (state.credits<50?'<p class="action-refill-help">'+t(
-   'Need credits? Earn them through pet training, research, evolution and achievements.',
-   'Ти требаат кредити? Заработувај ги преку тренинг, истражување, еволуција и постигнувања.')+'</p>':'')+
+   'Need Lumi? Earn it through pet training, research, evolution and achievements.',
+   'Ти требаат Луми? Заработувај ги преку тренинг, истражување, еволуција и постигнувања.')+'</p>':'')+
   '<p class="small" id="dayPassFeedback" role="status" aria-live="polite"></p>'+
   '<footer><button type="button" data-day-close>'+t('Close','Затвори')+'</button></footer></div>';
 }
