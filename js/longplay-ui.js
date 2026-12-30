@@ -108,10 +108,10 @@ function dna(s){
  const lineage=[...E.longplayLineages.filter(x=>x.id>=4),...E.longplayFaunaList(s).map(x=>({id:x.speciesIndex,description:'Истражена уникатна фауна, наследство на еден организам.'}))].map(x=>{
  const g=E.longplayRequirements(s,x.id),need=x.id<7?2:x.id<9?3:4;
  const parents=s.pets.filter(q=>q.species===x.source&&E.evolutionProgress(q).level>=x.sourceLevel);
- const ready=g.ok&&parents.length>=need;
+ const cost=E.lumiMutationCost?.(x.id)||0,ready=g.ok&&parents.length>=need&&s.longplay.credits>=cost;
  const choices=parents.length?'<fieldset><legend>Избери '+need+' или повеќе развиени родители</legend>'+parents.map(q=>
  '<label class="settingrow"><input type="checkbox" data-mutation-parent="'+esc(q.id)+'" data-mutation-species="'+x.id+'"> '+esc(q.name)+' · ниво '+E.evolutionProgress(q).level+' · мемории '+(q.cognitiveMemory?.eventLedger?.length||0)+'</label>').join('')+'</fieldset>':'<p class="small subtle">Нема доволно развиени миленици во оваа линија. Потребни се '+need+'.</p>';
- return '<div class="card '+(ready?'':'locked-card')+'"><h3>🧬 '+esc(E.SPECIES[x.id].name)+'</h3><p>'+esc(x.description)+'</p>'+crit(g.items)+choices+
+ return '<div class="card '+(ready?'':'locked-card')+'"><h3>🧬 '+esc(E.SPECIES[x.id].name)+'</h3><p>'+esc(x.description)+'</p><p>Цена на мутација: '+cost+' Луми од централната ризница.</p>'+crit(g.items)+choices+
  b('🧬 Спои родители и мутирај','transformDNA','data-species="'+x.id+'"',!ready)+'</div>';
  }).join('');
  return base+'<div class="tab-main"><h3>🧬 Еволутивни линии и наследство</h3><p class="desc">Избери два или повеќе развиени родители. Новото милениче ги наследува сметките и достапните мемории. Секоја меморија ја задржува ознаката за миленичето од кое потекнува, заедно со целата претходна лоза.</p><div class="cards">'+lineage+'</div></div>';
