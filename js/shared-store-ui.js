@@ -16,24 +16,24 @@ function render(snap,{owner=false,enabled=false,catalog=[],open=false,selectedTo
   '<div class="mini-row"><h3>🛍️ '+t('Playground store','Продавница за игротека')+'</h3>'+
   '<button data-do="shShopToggle" aria-expanded="'+!!open+'">'+
   (open?t('Close store','Затвори продавница'):t('Open store','Отвори продавница'))+'</button></div>'+
-  '<p class="small">💠 '+inv.credits+' '+t('Shared credits','Заеднички кредити')+
+  '<p class="small">💠 '+inv.credits+' '+t('Shared Lumi','Заеднички Луми')+
   ' · '+inv.active.length+'/'+inv.capacity+' '+t('placed','поставени')+
   ' · '+inv.owned.length+' '+t('owned','купени')+'</p>'+
   '<p class="small subtle">'+t(
-   'These credits belong to this shared playground, not to any player’s personal credit wallet.',
-   'Овие кредити припаѓаат на заедничката игротека, не на личниот кредитен биланс на играчите.')+'</p>';
+   'These credits belong to this shared playground, not to any player’s personal Lumi wallet.',
+   'Овие кредити припаѓаат на заедничката игротека, не на личната сметка на Луми на играчите.')+'</p>';
  if(!enabled)html+='<p class="notice">'+t(
   'The store will activate after the private server’s shared-shop upgrade. Your existing credits and toys remain safe.',
   'Продавницата ќе се активира по надградба на приватниот сервер. Постоечките кредити и справи се безбедни.')+'</p>';
  else if(!owner)html+='<p class="small">'+t(
-   'Only the owner can buy, place or store equipment. All members earn shared credits by playing.',
-   'Само сопственикот може да купува, поставува и складира справи. Сите членови заработуваат заеднички кредити со играње.')+'</p>';
+   'Only the owner can buy, place or store equipment. All members earn shared Lumi by playing.',
+   'Само сопственикот може да купува, поставува и складира справи. Сите членови заработуваат заеднички Луми со играње.')+'</p>';
  if(open&&enabled){
   if(selectedToy&&inv.activeSet.has(selectedToy)&&owner){
    html+='<div class="notice"><b>'+esc(Shop().localName(selectedToy,loc))+'</b>'+
     '<p class="small">'+t('Selected in the playground','Избрана во игротеката')+'</p>'+
     '<button data-do="shToyRemove" data-toy="'+esc(selectedToy)+'">↩ '+
-    t('Put in storage (no refund)','Врати во складиште (без враќање кредити)')+'</button></div>';
+    t('Put in storage (no refund)','Врати во складиште (без враќање Луми)')+'</button></div>';
   }
   html+='<div class="cards shared-store-catalog" role="list">'+Shop().ITEMS
    .map(item=>{
@@ -49,7 +49,7 @@ function render(snap,{owner=false,enabled=false,catalog=[],open=false,selectedTo
     return '<div class="card shared-shop-item" role="listitem"><div class="mini-row"><b>'+
      item.icon+' '+esc(Shop().localName(item.id,loc))+'</b><span>'+text+'</span></div>'+
      '<p class="small subtle">'+(owned?t('Permanent room property','Трајна сопственост на игротеката'):
-       '💠 '+item.cost+' '+t('shared credits','заеднички кредити'))+'</p>'+button+'</div>';
+       '💠 '+item.cost+' '+t('shared Lumi','заеднички Луми'))+'</p>'+button+'</div>';
    }).join('')+'</div>';
  }
  return html+'</section>';
