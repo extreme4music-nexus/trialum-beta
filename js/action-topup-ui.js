@@ -76,7 +76,7 @@ function renderDialog(){
  dialog.innerHTML='<div class="action-refill-body">'+
   '<header class="action-refill-head"><h2>⚡ Restore actions</h2><button type="button" data-refill-close aria-label="Close">×</button></header>'+
   '<p class="small">For: <strong>'+title+'</strong></p>'+
-  '<div class="action-refill-stats"><span>💠 Credits <b>'+info.credits+'</b></span><span>Actions <b>'+info.current+' / '+info.limit+'</b></span></div>'+
+  '<div class="action-refill-stats"><span>✨ Lumi <b>'+info.credits+'</b></span><span>Actions <b>'+info.current+' / '+info.limit+'</b></span></div>'+
   '<p>One action costs <strong>1 in-game credit</strong>. Buy one or choose a pack; you will then retry your original action.</p>'+
   (amounts.length?'<div class="action-refill-packs">'+amounts.map(n=>
    '<button type="button" data-refill-qty="'+n+'"'+(n>info.credits?' disabled':'')+
@@ -110,7 +110,7 @@ function open(s,scope,id,ctx){
    renderDialog();
    const feedback=document.getElementById('actionRefillFeedback');
    if(feedback)feedback.textContent=result.message+
-    (result.code==='insufficient_credits'?' Earn credits through training, research, evolution and achievements.':'');
+    (result.code==='insufficient_credits'?' Earn Lumi through training, research, evolution and achievements.':'');
   }
  });
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
