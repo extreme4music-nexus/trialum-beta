@@ -206,11 +206,11 @@ function settings(s){
  b('🧬 Скратување на ран период · 20','longBoost','data-boost="phase"',s.longplay.credits<20||s.stage>=7)+'</div>'+
  '<p class="small subtle">Нема наплата, реклами ниту активна продавница.</p></div>'+
  '<div class="settings-group future-credit-store" aria-label="Future Lumi packs - beta locked">'+
- '<h3>🔒 '+(en?'Future credit packs (beta locked)':'Идни пакети Луми (заклучени во бета)')+'</h3>'+
- '<p class="small subtle">'+(en?'Planned packages only. No payment service or credit grant is active. Prices may vary by country in Google Play. Purchases require an adult age signal and server verification.':'Само планирани пакети. Нема активна наплата ниту доделување кредити. Пакетите бараат потврден 18+ сигнал, Google Play Billing и серверска потврда.')+'</p>'+
+ '<h3>🔒 '+(en?'Future Lumi packs (not available)':'Идни пакети Луми (сè уште недостапни)')+'</h3>'+
+ '<p class="small subtle">'+(en?'Planned packages only. No payment service or Lumi grant is active. Prices may vary by country in Google Play. Purchases require an adult age signal and server verification.':'Само планирани пакети. Нема активна наплата ниту доделување Луми. Пакетите бараат потврден 18+ сигнал, Google Play Billing и серверска потврда.')+'</p>'+
  '<div class="future-credit-packs">'+(root.TrialumBillingCatalog?.list?.()||[]).map(item=>
  '<div class="card future-credit-pack"><b>💠 '+fmt(item.lumi)+' '+(en?'credits':'кредити')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
- '<p class="small subtle">'+(en?'All credits currently used in the game are earned through gameplay.':'Сите кредити што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
+ '<p class="small subtle">'+(en?'All Lumi currently used in the game are earned through gameplay.':'Сите кредити што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
  '<div class="settings-group lumi-wallet"><h3>✨ Луми · валута на Trialum</h3><p>Централна ризница: <b>'+fmt(s.longplay.credits)+' Луми</b> · заработани во играта: '+fmt(s.longplay.earned)+'. Луми се виртуелни, не се криптовалута и не се откупуваат за пари.</p>'+
  '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
  '<h3>🛍️ Пазар</h3><div class="cards">'+(E.lumiStoreCatalog||[]).map(item=>'<div class="card"><b>'+esc(item.name)+'</b><p>'+item.cost+' Луми</p>'+b('Купи','lumiBuy','data-item="'+esc(item.id)+'"',s.longplay.credits<item.cost)+'</div>').join('')+'</div>'+
