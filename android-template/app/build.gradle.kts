@@ -274,6 +274,25 @@ android {
             resValue("string", "trialum_firebase_sender_id", "")
         }
     }
+    // One-time isolated 1.5.6 production-prep phone QA package.
+    // The GitHub runner signs it with a disposable random key and never publishes that key.
+    // Unique package keeps it separate from the Play-installed Trialum app and its data.
+    buildTypes {
+        create("prodqa") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".prodqa"
+            versionNameSuffix = ""
+            isDebuggable = false
+            buildConfigField("Boolean", "BETA_TESTER_TOOLS", "true")
+            buildConfigField("Boolean", "QA_SOCIAL_AGE_BYPASS", "false")
+            manifestPlaceholders["trialumInviteScheme"] = "trialum-prodqa"
+            resValue("string", "game_services_project_id", "0")
+            resValue("string", "trialum_firebase_app_id", "")
+            resValue("string", "trialum_firebase_api_key", "")
+            resValue("string", "trialum_firebase_project_id", "")
+            resValue("string", "trialum_firebase_sender_id", "")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
