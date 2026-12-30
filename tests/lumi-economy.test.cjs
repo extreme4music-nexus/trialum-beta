@@ -59,4 +59,19 @@ test('automatic care never lets pet needs reach zero and can use central emergen
  assert.ok(p.satiety>=12&&p.energy>=12&&p.joy>=10&&p.clean>=10);
  assert.ok(s.foodFactory.stock[recipe.id]>=0);
 });
+
+test('same-biome habitat merge preserves pets and charges the Lumi treasury',()=>{
+ const s=makeWorld();s.habitats.push({id:'hab-b',biome:'crystal',capacity:10,minerals:{macro:50,micro:50},chem:{ph:7,temp:24,oxygen:80,toxins:4},cleanliness:80,flora:[],dayActions:2});
+ const r=E.mergeHabitats(s,['hab-a','hab-b']);
+ assert.equal(r.ok,true);assert.equal(s.habitats.length,1);
+ assert.equal(s.longplay.credits,800);
+ assert.equal(s.pets.every(p=>p.habitatId===s.habitats[0].id),true);
+});
+test('clinic and pharmacy spend only available Lumi and apply inventory once',()=>{
+ const s=makeWorld(),p=s.pets[0];
+ const r=E.petPharmacyBuy(s,p.id,'recovery-tonic');
+ assert.equal(r.ok,true);assert.equal(p.lumiAccount.balance,65);
+ assert.equal(E.petPharmacyUse(s,p.id,'recovery-tonic').ok,true);
+ assert.equal(p.medicineInventory['recovery-tonic'],0);
+});
 console.log('TRIALUM LUMI ECONOMY TESTS PASSED');
