@@ -1,0 +1,95 @@
+name: Trialum Living World 1.5.6 v47 phone QA
+
+on:
+  push:
+    branches:
+      - production/1.5.6-v47
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trialum-living-world-1-5-6-prodqa
+  cancel-in-progress: false
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Check JavaScript syntax and focused gameplay tests
+        run: |
+          set -euo pipefail
+          for file in js/*.js; do node --check "$file"; done
+          node --test tests/lumi-economy.test.cjs tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs
+
+      - name: Install Android SDK 36
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build isolated 1.5.6 phone QA APK
+        run: |
+          set -euo pipefail
+          gradle -p android-template :app:assembleProdqa --no-daemon --stacktrace
+
+      - name: Sign with an ephemeral random key and verify package
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          APK=android-template/app/build/outputs/apk/prodqa/app-prodqa.apk
+          test -s "$APK"
+          BADGING=$("$AAPT" dump badging "$APK")
+          printf '%s\n' "$BADGING" | grep -Fq "package: name='com.trialum.ziivaiskra.prodqa' versionCode='47' versionName='1.5.6'"
+          mkdir -p candidates
+          "$ZIPALIGN" -f -p 4 "$APK" candidates/Trialum-1.5.6-v47-prodqa-aligned.apk
+          KS="$RUNNER_TEMP/trialum-prodqa-ephemeral.jks"
+          KS_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt -keystore "$KS" -storetype JKS -storepass "$KS_PASSWORD" -keypass "$KS_PASSWORD" -alias trialum-prodqa -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Trialum One-Time QA, O=Trialum, C=MK"
+          "$APKSIGNER" sign --ks "$KS" --ks-key-alias trialum-prodqa --ks-pass "pass:$KS_PASSWORD" --key-pass "pass:$KS_PASSWORD" --out candidates/Trialum-1.5.6-v47-prodqa-random-signed.apk candidates/Trialum-1.5.6-v47-prodqa-aligned.apk
+          "$APKSIGNER" verify --verbose --print-certs candidates/Trialum-1.5.6-v47-prodqa-random-signed.apk > candidates/SIGNATURE-VERIFICATION.txt
+          "$AAPT" dump badging candidates/Trialum-1.5.6-v47-prodqa-random-signed.apk | grep -Fq "package: name='com.trialum.ziivaiskra.prodqa' versionCode='47' versionName='1.5.6'"
+          sha256sum candidates/Trialum-1.5.6-v47-prodqa-random-signed.apk > candidates/SHA256SUMS.txt
+          {
+            echo "app=Trialum — Living World"
+            echo "version_name=1.5.6"
+            echo "version_code=47"
+            echo "package=com.trialum.ziivaiskra.prodqa"
+            echo "source_commit=$(git rev-parse HEAD)"
+            echo "signature=temporary random key generated inside this GitHub Actions run"
+            echo "key_material=not uploaded; not recoverable; this APK cannot update the Play Store package"
+            echo "Play Games, Age Signals and production Friends service require the official Play package/signing identity and are not validated by this QA package"
+            echo "real_money_billing=fail-closed pending Play Billing and trusted server receipt verification"
+          } > candidates/BUILD-INFO.txt
+          rm -f "$KS"
+          rm -f candidates/Trialum-1.5.6-v47-prodqa-aligned.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Trialum-1.5.6-v47-prodqa-random-signed-APK
+          path: candidates/
+          if-no-files-found: error
+          retention-days: 14
