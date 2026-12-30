@@ -104,8 +104,8 @@ function render(s,p){
  html+='<label for="mindPrompt">'+tr('Порака до миленикот','Message to pet')+'</label><textarea id="mindPrompt" maxlength="340" rows="2" placeholder="'+tr('Напиши кратка порака…','Write a short message…')+'"></textarea>';
  html+=button('💬 '+tr('Разговарај локално','Chat locally'),'mindAsk','class="primary"',!installed||localChat.busy());
   html+='<p class="small subtle">'+tr(
-    'Локалните AI разговори се бесплатни и не трошат дневни акции или кредити. Нема дневен лимит; еден одговор во исто време.',
-    'On-device AI chats are free and use no daily actions or credits. No daily limit; one reply at a time.')+'</p>';
+    'Локалните AI разговори се бесплатни и не трошат дневни акции или Луми. Нема дневен лимит; еден одговор во исто време.',
+    'On-device AI chats are free and use no daily actions or Lumi. No daily limit; one reply at a time.')+'</p>';
  html+='</section>';
  return html;
 }
