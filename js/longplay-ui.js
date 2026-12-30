@@ -104,11 +104,15 @@ function food(s){
 function dna(s){
  const p=E.currentPet(s),base=previous.render('dna',s);
  const lineage=[...E.longplayLineages.filter(x=>x.id>=4),...E.longplayFaunaList(s).map(x=>({id:x.speciesIndex,description:'Истражена уникатна фауна, наследство на еден организам.'}))].map(x=>{
- const g=E.longplayRequirements(s,x.id),ready=g.ok&&p?.species===x.source;
- return '<div class="card '+(ready?'':'locked-card')+'"><h3>🧬 '+esc(E.SPECIES[x.id].name)+'</h3><p>'+esc(x.description)+'</p>'+crit(g.items)+
- b('🧬 Преобрази го избраниот миленик','transformDNA','data-species="'+x.id+'"',!ready)+'</div>';
+ const g=E.longplayRequirements(s,x.id),need=x.id<7?2:x.id<9?3:4;
+ const parents=s.pets.filter(q=>q.species===x.source&&E.evolutionProgress(q).level>=x.sourceLevel);
+ const ready=g.ok&&parents.length>=need;
+ const choices=parents.length?'<fieldset><legend>Избери '+need+' или повеќе развиени родители</legend>'+parents.map(q=>
+ '<label class="settingrow"><input type="checkbox" data-mutation-parent="'+esc(q.id)+'" data-mutation-species="'+x.id+'"> '+esc(q.name)+' · ниво '+E.evolutionProgress(q).level+' · мемории '+(q.cognitiveMemory?.eventLedger?.length||0)+'</label>').join('')+'</fieldset>':'<p class="small subtle">Нема доволно развиени миленици во оваа линија. Потребни се '+need+'.</p>';
+ return '<div class="card '+(ready?'':'locked-card')+'"><h3>🧬 '+esc(E.SPECIES[x.id].name)+'</h3><p>'+esc(x.description)+'</p>'+crit(g.items)+choices+
+ b('🧬 Спои родители и мутирај','transformDNA','data-species="'+x.id+'"',!ready)+'</div>';
  }).join('');
- return base+'<div class="tab-main"><h3>🧬 Вистински еволутивни линии (само виртуелни)</h3><p class="desc">Овие суштества не се создаваат од нула. Трансформирај го зрелиот претходен вид, со задржување на меморијата, возраста, тренинзите и историјата.</p><div class="cards">'+lineage+'</div></div>';
+ return base+'<div class="tab-main"><h3>🧬 Еволутивни линии и наследство</h3><p class="desc">Избери два или повеќе развиени родители. Новото милениче ги наследува сметките и достапните мемории. Секоја меморија ја задржува ознаката за миленичето од кое потекнува, заедно со целата претходна лоза.</p><div class="cards">'+lineage+'</div></div>';
 }
 function pets(s){
  const p=E.currentPet(s),skill=[
@@ -382,7 +386,7 @@ root.TrialumExpansion={
   if(result?.ok){root.TrialumWorld?.playTrick(s.selectedPet,b.dataset.skill);root.TrialumPlayground?.trainingDemo(s,s.selectedPet,b.dataset.skill);}
   break;
  }
- case 'transformDNA':result=E.longplayTransform(s,s.selectedPet,Number(b.dataset.species));break;
+ case 'transformDNA':{const target=Number(b.dataset.species),picked=[...document.querySelectorAll('[data-mutation-parent][data-mutation-species=\"'+target+'\"]:checked')].map(x=>x.dataset.mutationParent);result=E.longplayTransform(s,picked,target);break;}
  case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
  }
  ctx.notice(result,'grow');
