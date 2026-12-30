@@ -170,7 +170,7 @@ function chatPanel(s,p){
  '<div class="chat-log" id="llmTranscript">'+(history||'<p class="subtle small">Започни разговор со својот еволуиран миленик.</p>')+'</div>'+
  '<div class="chat-compose"><textarea id="llmPrompt" rows="2" maxlength="360" placeholder="Кратка порака до миленикот…" aria-label="Порака до миленикот"></textarea>'+
  b('💬 Испрати','llmAsk','class="primary"',status!=='installed'||!!root.TrialumLocalChat?.busy?.())+'</div>'+
-  '<p class="small">Локалните AI разговори не трошат дневни акции или кредити.</p>'+
+  '<p class="small">Локалните AI разговори не трошат дневни акции или Луми.</p>'+
  '<p class="small subtle">Нема дневен лимит за локални AI разговори. Телефонот генерира по еден одговор во исто време.</p>')+'</section>';
 }
 function settings(s){
@@ -209,7 +209,7 @@ function settings(s){
  '<h3>🔒 '+(en?'Future Lumi packs (not available)':'Идни пакети Луми (сè уште недостапни)')+'</h3>'+
  '<p class="small subtle">'+(en?'Planned packages only. No payment service or Lumi grant is active. Prices may vary by country in Google Play. Purchases require an adult age signal and server verification.':'Само планирани пакети. Нема активна наплата ниту доделување Луми. Пакетите бараат потврден 18+ сигнал, Google Play Billing и серверска потврда.')+'</p>'+
  '<div class="future-credit-packs">'+(root.TrialumBillingCatalog?.list?.()||[]).map(item=>
- '<div class="card future-credit-pack"><b>💠 '+fmt(item.lumi)+' '+(en?'credits':'кредити')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
+ '<div class="card future-credit-pack"><b>💠 '+fmt(item.lumi)+' '+(en?'Lumi':'Луми')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
  '<p class="small subtle">'+(en?'All Lumi currently used in the game are earned through gameplay.':'Сите кредити што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
  '<div class="settings-group lumi-wallet"><h3>✨ Луми · валута на Trialum</h3><p>Централна ризница: <b>'+fmt(s.longplay.credits)+' Луми</b> · заработани во играта: '+fmt(s.longplay.earned)+'. Луми се виртуелни, не се криптовалута и не се откупуваат за пари.</p>'+
  '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
@@ -265,10 +265,10 @@ function help(){
    ['What are push notifications?','Android push notifications are optional and require your consent. If you turn them off, you can still check messages in the game.'],
    ['How do I protect my save?','Create an encrypted migration archive in Settings before changing devices or reinstalling. Store the archive in a location you control and keep its one-time recovery code separately. Google Play Games Cloud Save is separate and does not contain private AI memories or friend conversations.'],
    ['Is the biology real?','No. Trialum’s chemistry, organisms and ecosystems are fictional game systems, not scientific or medical guidance.'],
-   ['Can I buy credits in 1.4 v44?','No. Purchases are disabled in 1.4 v44; credits are earned through play.']
+   ['Can I buy Lumi in 1.5.6?','No. Real-money Lumi purchases are not available yet; Lumi is earned through play.']
   ]],
   ['About the developer','Developer: eXtreme4 (Toni Cvetkovski). Feedback and support: toniadrenalin@gmail.com.'],
-  ['Beta and payments','This is a beta. Some systems may change after testing; report reproducible issues with the screen and steps. No purchases are enabled in 1.4 v44; credits are earned through play.']
+  ['Beta and payments','This is a beta. Some systems may change after testing; report reproducible issues with the screen and steps. Real-money Lumi purchases are not available yet; Lumi is earned through play.']
  ]:[
   ['За Trialum','Trialum — Living World е долгорочна игра за суштества и екосистеми, со играње што работи и офлајн. 1.4 v44 ги тестира функциите од LW-C. Подоцнежните Living World фази сè уште се развиваат.'],
   ['Што е ново во 1.4 v44','Единствен скролувачки чат на англиски, dropdown за локалниот LLM, изборен Android офлајн микрофон и TTS, заштитена јавна комуникација, доживотна меморија и ажурирани локални правни документи.'],
@@ -285,10 +285,10 @@ function help(){
    ['Што се push известувања?','Android push известувањата се опционални и бараат твоја согласност. Ако ги исклучиш, сè уште можеш да ги провериш пораките во играта.'],
    ['Како да го заштитам зачуваниот напредок?','Пред промена на телефон или деинсталација, направи шифрирана архива од Поставки. Зачувај ја на локација што ја контролираш, а recovery-кодот чувај го одделно. Google Play Games Cloud Save не ги содржи приватните AI-мемории или разговорите со пријателите.'],
    ['Дали биологијата е вистинска?','Не. Хемијата, организмите и екосистемите во Trialum се измислени системи за игра, а не научни или медицински упатства.'],
-   ['Можам ли да купам кредити во 1.4 v44?','Не. Купувањата се исклучени во 1.4 v44; кредитите се заработуваат со играње.']
+   ['Можам ли да купам Луми во 1.5.6?','Не. Купување Луми со вистински пари сè уште не е достапно; Луми се заработуваат со играње.']
   ]],
   ['За развивачот','Развивач: eXtreme4 (Тони Цветковски). Повратни информации и поддршка: toniadrenalin@gmail.com.'],
-  ['Бета и плаќања','Ова е бета-верзија. Дел од системите може да се менуваат по тестирањето; пријави проблем со чекорите за повторување и екранот. Во 1.4 v44 нема купувања; кредитите се заработуваат со играње.']
+  ['Бета и плаќања','Ова е бета-верзија. Дел од системите може да се менуваат по тестирањето; пријави проблем со чекорите за повторување и екранот. Купување Луми со вистински пари сè уште не е достапно; Луми се заработуваат со играње.']
  ];
  if(root.TrialumAndroid?.betaTesterToolsEnabled?.()===true)sections.splice(sections.length-1,0,[
   en?'Beta tester tools':'Алатки за бета тестери',
