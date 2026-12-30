@@ -1,13 +1,12 @@
-# Trialum 1.0 Beta — Living World edition
+# Trialum — Living World
 
-**Candidate:** Trialum - Living World 1.0 (Android versionCode 36)  
-**Source:** [Trialum commit 04457df48b9c012f8667504b935a7ca501d13f07](https://github.com/extreme4music-nexus/Trialum/commit/04457df48b9c012f8667504b935a7ca501d13f07)  
-**Package identities:** `com.trialum.ziivaiskra`, `.signqa`, `.signdebug`
+**Production preparation branch:** `production/1.5.6-v47`  
+**Android display version:** `1.5.6`  
+**Android versionCode:** `47`  
+**Application ID:** `com.trialum.ziivaiskra`
 
-This branch is an isolated source snapshot for owner-led beta testing. It contains no upstream Git history, signing keys, passwords, credentials, server deployment files, or prebuilt APKs.
+This branch is based on the v47 source snapshot from `feature/v47-social-safety-13plus-20261123`. It prepares the existing v47 game for the planned Trialum production release while preserving versionCode 47 as requested. The visible game identity is **Trialum — Living World 1.5.6**.
 
-GitHub Actions runs the regression suite and creates unsigned APK/AAB candidates. Official signing is performed locally from this repository; no signing secrets are configured here. Google Play Games Services remains optional and must be configured in Play Console and physically tested before the beta is considered complete.
+This branch is not yet a production-certified build and has not been uploaded to Google Play. Signing credentials and server deployment files are not stored in this repository. Do not treat a successful source build as proof of Play Billing, age verification, live social service, or store review readiness.
 
-**Owner device QA and Google Play publication are pending. This is not an official Play Store release.**
-
-See [Google Play Games setup](docs/GOOGLE_PLAY_GAMES_V1.5.4.md) and [Internal Testing preparation](docs/LW_C_PLAY_INTERNAL_TEST_PREPARATION_20261114.md).
+The implementation roadmap and acceptance gates are in [Production 1.5.6 plan](docs/PRODUCTION_1.5.6_PLAN.md). Existing release checks and regression suites remain applicable during each implementation phase.
