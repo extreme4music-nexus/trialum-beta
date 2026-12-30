@@ -124,7 +124,7 @@ function pets(s){
  const training=skill.map(([id,label,level,lab])=>'<div class="card '+(p&&lv>=level&&r>=lab?'':'locked-card')+'"><h3>'+label+'</h3><p>🔒 Миленик ниво '+level+' и лабораторија '+lab+' · научено '+(p?.skills?.[id]||0)+'</p>'+b('🎓 Тренирај','longTrain','data-skill="'+id+'"',!p||lv<level||r<lab||p.actionsLeft<1)+(p?.skills?.[id]?b('▶ Покажи трик','performTrick','data-skill="'+id+'"'):'' )+'</div>').join('');
  const list=s.pets.map(q=>'<button data-do="selectPet" data-id="'+esc(q.id)+'" class="pet-option '+(s.selectedPet===q.id?'active':'')+'"><span class="emoji">'+E.SPECIES[q.species].icon+'</span><span><b>'+esc(q.name)+'</b><small>'+
  esc(E.SPECIES[q.species].name)+' · ниво '+E.evolutionProgress(q).level+' · '+q.actionsLeft+'/'+E.petActionLimit(s)+' акции · '+(q.lineage?.length||1)+' генерации</small></span></button>').join('');
- const lumi=E.ensureLumiEconomy(s),care=p?.carePlan||{},wallet=p?.lumiAccount||{balance:0};
+ const lumi=E.ensureLumiEconomy(s),care=p?.carePlan||{},wallet=p?.lumiAccount||{balance:0},ancestors=p?(root.TrialumCognitiveMemory?.ensure(p)?.ancestralMemories||[]):[];
  return '<div class="tab-main"><h2>🐾 Миленици · независна еволуција</h2><p class="desc">Секое милениче има меморија, лоза, лична сметка и сопствен план за грижа.</p><div class="pet-list">'+(list||'<p>Прво одгледај ќелија и изгради живеалиште.</p>')+'</div>'+
  (p?'<section class="card pet-economy"><h3>✨ Лична сметка · '+esc(p.name)+'</h3><p><b>'+fmt(wallet.balance)+' Луми</b> · заработено '+fmt(wallet.earned)+' · централна ризница '+fmt(s.longplay.credits)+'</p>'+
  b('↗ Префрли ги Лумите во централната ризница','petLumiTransfer','',wallet.balance<1)+
@@ -132,6 +132,8 @@ function pets(s){
  b(care.allowShared===false?'Вклучи заедничка залиха':'Исклучи заедничка залиха','careSharedToggle')+
  b(care.autoGenerate===false?'Вклучи нитно снабдување':'Исклучи нитно снабдување','careAutoToggle')+b(s.longplay.automation?.waterEnabled===false?'Вклучи автоматска вода':'Исклучи автоматска вода','careWaterToggle')+
  b('Резерва 1 порција','careReserve','data-reserve="1"')+b('Резерва 3 порции','careReserve','data-reserve="3"')+b('Резерва 5 порции','careReserve','data-reserve="5"')+
+ '<details class="game-accordion"><summary>🧬 Лоза и мемории на претходниците ('+ancestors.length+')</summary>'+
+ (ancestors.length?'<div class="cards">'+ancestors.map(a=>'<article class="card"><b>'+esc(a.name||a.petId)+'</b><p>'+esc(E.SPECIES[a.species]?.name||'Претходен вид')+' · ID '+esc(a.petId)+'</p><p>'+((a.eventLedger||[]).length)+' настани · '+((a.receiptRuns||[]).reduce((n,x)=>n+(x.hashes?.length||0)/16,0))+' архивирани записи · '+((a.chatHistory||[]).length)+' разговорни записи</p></article>').join('')+'</div>':'<p class="small subtle">Сè уште нема споени претходници.</p>')+'</details>'+
  '<h3>🏥 Амбуланта и аптека</h3><p>Виртуелно здравје '+Math.round(p.health??100)+'% · состојба '+esc(p.illness||'добра')+'. Препаратите се само за игра и не се медицински совет.</p>'+
  b('👩‍⚕️ Преглед · 20 Луми','clinicVisit','',s.longplay.credits<20&&wallet.balance<20)+
  '<div class="cards">'+(E.petMedicines||[]).map(m=>'<div class="card"><b>💊 '+esc(m.name)+'</b><p>'+m.cost+' Луми · во залиха '+(p.medicineInventory?.[m.id]||0)+'</p>'+
