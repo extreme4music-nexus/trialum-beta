@@ -173,8 +173,11 @@ function mergeParents(s,sourceIds,target){
   return fail('Избраните миленици мора да бидат од истата претходна линија и да го достигнале потребното ниво.');
  const sourceIdentity=sources.map(p=>({petId:p.id,name:p.name,species:p.species,level:E.evolutionProgress(p).level,birthDay:p.birthDay}));
  ensure(s);
+ const mutationCost=50+Number(target)*25;
+ if(s.longplay.credits<mutationCost)return fail('ДНК-мутацијата чини '+mutationCost+' Луми од централната ризница.');
  const primary=sources[0];
  const result=original.transform(s,primary.id,target);if(!result?.ok)return result;
+ const mutationPaid=E.longplayUseCredits(s,mutationCost,'ДНК-мутација ниво '+target);if(!mutationPaid.ok)return mutationPaid;
  const mergedBalance=sources.reduce((n,p)=>n+(p.lumiAccount?.balance||0),0);
  primary.lumiAccount={balance:Math.min(10000000,mergedBalance),earned:sources.reduce((n,p)=>n+(p.lumiAccount?.earned||0),0),spent:sources.reduce((n,p)=>n+(p.lumiAccount?.spent||0),0)};
  primary.ageDays=Math.max(...sources.map(p=>p.ageDays||0));
