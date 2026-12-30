@@ -395,7 +395,18 @@ root.TrialumExpansion={
   break;
  }
  case 'transformDNA':{const target=Number(b.dataset.species),picked=[...document.querySelectorAll('[data-mutation-parent][data-mutation-species=\"'+target+'\"]:checked')].map(x=>x.dataset.mutationParent);result=E.longplayTransform(s,picked,target);break;}
- case 'lumiDayPass':result=E.purchaseDayPass(s,Number(b.dataset.days));break;\n case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;\n case 'mergeHabitats':{const ids=[...document.querySelectorAll('[data-habitat-merge]:checked')].map(x=>x.value);result=E.mergeHabitats(s,ids);break;}\n case 'petLumiTransfer':{const p=E.currentPet(s);result=p?E.transferPetLumi(s,p.id,p.lumiAccount?.balance||0):{ok:false,message:'Избери милениче.'};break;}\n case 'careSharedToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.allowShared=p.carePlan.allowShared===false;result={ok:true,message:'Поставките за заедничка храна се зачувани.'};}break;}\n case 'careAutoToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.autoGenerate=p.carePlan.autoGenerate===false;result={ok:true,message:'Поставките за автоматско снабдување се зачувани.'};}break;}\n case 'careReserve':{const p=E.currentPet(s),n=Number(b.dataset.reserve);if(!p||![1,3,5].includes(n))result={ok:false,message:'Невалидна резерва.'};else{p.carePlan.personalReserve=n;result={ok:true,message:'Резервата е поставена на '+n+' порции.'};}break;}\n case 'debugDays':result=E.debugAdvanceDays(s,Number(b.dataset.days));break;\n case 'debugToggle':result=E.debugToggle(s);break;\n case 'debugResources':result=E.debugGrantResources(s);break;\n case 'debugPet':result=E.debugPetLevels(s,Number(b.dataset.levels));break;\n case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
+ case 'lumiDayPass':result=E.purchaseDayPass(s,Number(b.dataset.days));break;
+ case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;
+ case 'mergeHabitats':{const ids=[...document.querySelectorAll('[data-habitat-merge]:checked')].map(x=>x.value);result=E.mergeHabitats(s,ids);break;}
+ case 'petLumiTransfer':{const p=E.currentPet(s);result=p?E.transferPetLumi(s,p.id,p.lumiAccount?.balance||0):{ok:false,message:'Избери милениче.'};break;}
+ case 'careSharedToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.allowShared=p.carePlan.allowShared===false;result={ok:true,message:'Поставките за заедничка храна се зачувани.'};}break;}
+ case 'careAutoToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.autoGenerate=p.carePlan.autoGenerate===false;result={ok:true,message:'Поставките за автоматско снабдување се зачувани.'};}break;}
+ case 'careReserve':{const p=E.currentPet(s),n=Number(b.dataset.reserve);if(!p||![1,3,5].includes(n))result={ok:false,message:'Невалидна резерва.'};else{p.carePlan.personalReserve=n;result={ok:true,message:'Резервата е поставена на '+n+' порции.'};}break;}
+ case 'debugDays':result=E.debugAdvanceDays(s,Number(b.dataset.days));break;
+ case 'debugToggle':result=E.debugToggle(s);break;
+ case 'debugResources':result=E.debugGrantResources(s);break;
+ case 'debugPet':result=E.debugPetLevels(s,Number(b.dataset.levels));break;
+ case 'longBoost':result=E.longplayBoost(s,b.dataset.boost,s.selectedPet);break;
  }
  ctx.notice(result,'grow');
  }
