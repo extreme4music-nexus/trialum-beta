@@ -38,6 +38,7 @@ test('mutation merges two wallets and records per-parent memory provenance',()=>
  assert.equal(p.cognitiveMemory.ancestralMemories.length,2);
  assert.deepEqual(new Set(p.cognitiveMemory.ancestralMemories.map(x=>x.petId)),new Set(['pet-a','pet-b']));
  assert.ok(p.cognitiveMemory.ancestralMemories.find(x=>x.petId==='pet-b').eventLedger.some(x=>x.kind==='feed'));
+ assert.deepEqual(p.cognitiveMemory.ancestralMemories.find(x=>x.petId==='pet-b').legacyEvolutionMemories,[{day:1,event:'first'}]);
 });
 test('mutation rejects too few parents without changing the world',()=>{
  const s=makeWorld(),before=JSON.stringify(s);
