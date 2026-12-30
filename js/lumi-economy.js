@@ -277,6 +277,7 @@ E.petPharmacyUse=pharmacyUse;
 E.petMedicines=MEDICINES;
 E.mergeHabitats=mergeHabitats;
 E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
+E.lumiMutationCost=target=>50+Number(target)*25;
 E.advance=advance;
 E.lumiStoreCatalog=Object.freeze([
  {id:'seed-kit',name:'Семиња за градина',kind:'garden',cost:35},
