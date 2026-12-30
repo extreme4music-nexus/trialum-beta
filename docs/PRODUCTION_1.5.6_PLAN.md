@@ -8,6 +8,26 @@
 - This is production preparation. Nothing in this document claims that the app has passed store review or is ready to publish.
 - The separate 3D source repository is outside this work.
 
+## Implementation status on this branch
+
+Implemented on the branch so far:
+
+- The app displays Trialum — Living World 1.5.6 while retaining Android versionCode 47.
+- Lumi-facing wallet and shop UI, local Lumi item purchases, per-pet Lumi accounts, pet-to-central transfers and simulated pet earnings are present. Existing save data is read from the prior central balance field to avoid resetting old worlds.
+- DNA transforms now offer multi-parent selection. The current rules require at least 2 parents for species 4–6, 3 for 7–8, and 4 for later lines. Parent Lumi accounts, selected food reserves, ages, pet condition, experience and lineage are combined.
+- A child records per-parent cognitive-memory ledgers, archived receipts, social/owner/world/graph context, legacy evolution notes and chat history inside a source-attributed ancestry archive. Repeated mutations append newer events to the existing ancestor record.
+- Same-biome habitat merging is available with a Lumi fee and moves occupants and flora into a higher-level habitat.
+- Offline food/water automation, Lumi-funded emergency supply, a needs floor, and a fictional Lumi-funded clinic/pharmacy are available in the pet screen.
+- Time-advance progression tools charge 100 / 500 / 1,000 Lumi and are displayed inside the internal QA Debugging disclosure.
+- A dedicated GitHub Actions workflow is configured to test and build an isolated phone QA APK. It generates a temporary signing key on the runner and does not upload the key.
+
+Still required before this can be called a production release:
+
+- The Google Play purchase flow is deliberately fail-closed. The three Lumi pack IDs/prices are defined, but Play Billing, 18+ Age Signals purchase approval, server purchase-token verification, refunds and Play Console products have not been integrated or verified.
+- Automatic diagnostics are not sent. Safely sending redacted diagnostics requires a protected server endpoint plus updated privacy/legal text. The client must not contain a GitHub token or post player data directly to GitHub.
+- The isolated prodqa package uses a disposable signature and has no registered PGS/Firebase identity. It can exercise local gameplay only. It cannot validate Play Games, Age Signals, production Friends, or replace the Play-installed app.
+- The required interaction and migration tests and the GitHub build are not yet confirmed green. Do not use the QA APK as a production package or submit an AAB until those checks pass and the owner-signed Play identity is verified.
+
 ## Product decisions captured
 
 - One closed in-game currency named **Lumi** replaces the visible labels Credits and Tokens. Lumi is not cryptocurrency, cannot be cashed out, and has no player-to-player market in this release.
