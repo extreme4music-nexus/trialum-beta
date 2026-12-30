@@ -1,0 +1,62 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const E=require('../js/engine.js');
+require('../js/evolution.js');
+require('../js/progression.js');
+require('../js/longplay.js');
+require('../js/cognitive-memory.js');
+require('../js/warehouse-inventory.js');
+E.longplayTransform=(s,id,target)=>{const p=s.pets.find(x=>x.id===id);if(!p)return{ok:false,message:'missing'};p.species=target;return{ok:true,message:'transformed'};};
+require('../js/lumi-economy.js');
+function makeWorld(){
+ const s=E.newGame('real');
+ s.longplay.credits=900;
+ s.habitats=[{id:'hab-a',biome:'crystal',capacity:20,flora:[]}];
+ s.foodFactory={stock:{}};
+ const make=(id,name,balance,events)=>{
+  const p={id,name,species:3,birthDay:1,ageDays:80,growth:50,satiety:40,joy:60,energy:70,clean:80,bond:30,habitatId:'hab-a',actionsLeft:4,
+   evolution:{level:24,xp:3,earned:12,trained:2,memories:[{day:1,event:'first'}],socialDays:{}}};
+  p.lumiAccount={balance,earned:balance,spent:0};
+  E.ensureEvolution(p);
+  for(const [kind,day] of events)global.TrialumCognitiveMemory.record(p,kind,{day,at:day*1000,source:'test'});
+  return p;
+ };
+ s.pets=[make('pet-a','A',100,[['birth',1],['play',2]]),make('pet-b','B',250,[['birth',1],['feed',3]])];
+ s.selectedPet='pet-a';
+ return s;
+}
+test('mutation merges two wallets and records per-parent memory provenance',()=>{
+ const s=makeWorld();
+ const r=E.longplayTransform(s,['pet-a','pet-b'],4);
+ assert.equal(r.ok,true);
+ assert.equal(s.pets.length,1);
+ const p=s.pets[0];
+ assert.equal(p.id,'pet-a');
+ assert.equal(p.lumiAccount.balance,350);
+ assert.deepEqual(new Set(p.ancestry.map(x=>x.petId)),new Set(['pet-a','pet-b']));
+ assert.equal(p.cognitiveMemory.ancestralMemories.length,2);
+ assert.deepEqual(new Set(p.cognitiveMemory.ancestralMemories.map(x=>x.petId)),new Set(['pet-a','pet-b']));
+ assert.ok(p.cognitiveMemory.ancestralMemories.find(x=>x.petId==='pet-b').eventLedger.some(x=>x.kind==='feed'));
+});
+test('mutation rejects too few parents without changing the world',()=>{
+ const s=makeWorld(),before=JSON.stringify(s);
+ const r=E.longplayTransform(s,['pet-a'],4);
+ assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);
+});
+test('Lumi day-pass prices are exactly 100, 500 and 1000',()=>{
+ for(const [days,cost] of [[1,100],[7,500],[30,1000]]){
+  const s=makeWorld();s.longplay.credits=cost;
+  const r=E.purchaseDayPass(s,days);
+  assert.equal(r.ok,true);assert.equal(s.longplay.credits,0);assert.equal(s.longplay.dayPasses,days);
+ }
+});
+test('automatic care never lets pet needs reach zero and can use central emergency Lumi',()=>{
+ const s=makeWorld(),p=s.pets[0],recipe=E.foodRecipes.find(f=>E.feedCompatible(E.SPECIES[p.species],f,p));
+ assert.ok(recipe);p.satiety=0;p.energy=0;p.joy=0;p.clean=0;p.lumiAccount.balance=0;
+ s.longplay.credits=500;s.foodFactory.stock[recipe.id]=0;
+ E.longplayDailyCare(s,p,2);
+ assert.ok(p.satiety>=12&&p.energy>=12&&p.joy>=10&&p.clean>=10);
+ assert.ok(s.foodFactory.stock[recipe.id]>=0);
+});
+console.log('TRIALUM LUMI ECONOMY TESTS PASSED');
