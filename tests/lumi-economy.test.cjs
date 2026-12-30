@@ -45,6 +45,12 @@ test('mutation rejects too few parents without changing the world',()=>{
  const r=E.longplayTransform(s,['pet-a'],4);
  assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);
 });
+test('mutation with insufficient central Lumi is rejected before world changes',()=>{
+ const s=makeWorld();s.longplay.credits=0;const before=JSON.stringify(s);
+ const r=E.longplayTransform(s,['pet-a','pet-b'],4);
+ assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);
+});
+
 test('Lumi day-pass prices are exactly 100, 500 and 1000',()=>{
  for(const [days,cost] of [[1,100],[7,500],[30,1000]]){
   const s=makeWorld();s.longplay.credits=cost;
