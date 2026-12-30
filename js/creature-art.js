@@ -125,16 +125,34 @@ function detailSkin(ctx,p,t,hue,detail){
   }
  }
 }
+function speciesBlueprint(species,shape,level){
+ const line=[
+  {kind:'soft-amphibian',body:'round',limbs:4,ears:'gill-fronds',tail:'fin'},
+  {kind:'moss-forager',body:'pear',limbs:4,ears:'leaf-pinnae',tail:'club'},
+  {kind:'reef-swimmer',body:'streamlined',limbs:4,ears:'side-fins',tail:'fork'},
+  {kind:'burrow-runner',body:'low',limbs:4,ears:'fan-pinnae',tail:'rudder'},
+  {kind:'canopy-glider',body:'teardrop',limbs:4,ears:'glide-fans',tail:'plume'},
+  {kind:'shell-grazer',body:'domed',limbs:6,ears:'sensory-pinnae',tail:'stub'},
+  {kind:'marsh-stalker',body:'long',limbs:4,ears:'crest-pinnae',tail:'whip'},
+  {kind:'crystal-climber',body:'angular',limbs:6,ears:'crystal-pinnae',tail:'blade'},
+  {kind:'orchard-hopper',body:'compact',limbs:4,ears:'petal-pinnae',tail:'spring'},
+  {kind:'tidal-weaver',body:'oval',limbs:6,ears:'webbed-pinnae',tail:'fan'},
+  {kind:'sky-elder',body:'tall',limbs:6,ears:'crown-pinnae',tail:'ribbon'}
+ ][((Number(species)||0)%11+11)%11];
+ const maturity=level>=75?3:level>=32?2:level>=10?1:0;
+ return {...line,maturity,juvenile:maturity===0};
+}
 function draw(ctx,p,at,t,selected,progress,action=null){
  const lvl=progress?.level||p.evolution?.level||1,detail=clamp((lvl-18)/120,0,1),grown=clamp((lvl-18)/200,0,1);
  const species=Number(p.species)||0,hue=((Number(p.hue)||174)%360+360)%360;
+ const form=speciesBlueprint(species,p.shape,lvl);
  const seed=Number(p.seed)||2;
  const motion=action&&action.duration>0?clamp((t-action.start)/action.duration,0,1):0;
  const active=!!action&&t>=action.start&&t<=action.start+action.duration;
  const arc=active?Math.sin(motion*Math.PI):0;
  const scale=at.size*(.68+(Number(p.growth)||30)/185)*(1+grown*.17);
  const breath=Math.sin(t*2.2+seed)*.012;
- const fish=(species%4===2||p.shape==='leaf'),axolotl=(species%4===0||p.shape==='jelly');
+ const fish=form.kind==='reef-swimmer'||p.shape==='leaf',axolotl=form.kind==='soft-amphibian'||p.shape==='jelly';
  ctx.save();
  // Shadow + glow establish volume and spatial grounding.
  ctx.shadowBlur=selected?32:13;ctx.shadowColor=color(hue,93,67,.57);
@@ -149,6 +167,53 @@ function draw(ctx,p,at,t,selected,progress,action=null){
  ctx.save();ctx.fillStyle='#031c2a44';
  ell(ctx,0,111,107+grown*18,19,'#041b2659');
  ctx.restore();
+ // Species-specific animal-like anatomy: paired ears/pinnae and jointed limbs.
+ // Silhouettes blend familiar fauna cues into fictional Trialum combinations.
+ if(form.maturity>=1){
+  const earSize=form.maturity===1?19:form.maturity===2?28:35;
+  for(const side of [-1,1]){
+   const ex=side*(form.body==='tall'?56:72),ey=form.body==='low'?-46:-72;
+   ctx.save();ctx.translate(ex,ey);ctx.scale(side,1);
+   ctx.beginPath();ctx.moveTo(0,13);
+   if(form.ears==='leaf-pinnae'||form.ears==='petal-pinnae'){
+    ctx.bezierCurveTo(4,-earSize*.65,earSize*.55,-earSize,earSize,0);
+    ctx.bezierCurveTo(earSize*.4,earSize*.38,8,earSize*.3,0,13);
+   }else if(form.ears==='crystal-pinnae'||form.ears==='crest-pinnae'){
+    ctx.lineTo(earSize*.45,-earSize);ctx.lineTo(earSize,-earSize*.48);ctx.lineTo(earSize*.48,10);ctx.closePath();
+   }else{
+    ctx.bezierCurveTo(2,-earSize*.7,earSize*.62,-earSize*.72,earSize,0);
+    ctx.bezierCurveTo(earSize*.7,earSize*.62,8,earSize*.38,0,13);ctx.closePath();
+   }
+   ctx.fillStyle=grad(ctx,0,-earSize,earSize,12,[[0,color(hue+35,86,84,.95)],[1,color(hue-4,70,46,.96)]]);
+   ctx.fill();ctx.strokeStyle=color(hue+45,82,91,.8);ctx.lineWidth=2;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(4,7);ctx.quadraticCurveTo(earSize*.48,-earSize*.22,earSize*.7,1);
+   ctx.strokeStyle=color(hue+58,72,92,.58);ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  }
+ }
+ if(form.maturity>=2){
+  const legCount=form.limbs/2;
+  for(let i=0;i<legCount;i++)for(const side of [-1,1]){
+   const x=(i-(legCount-1)/2)*38+side*18,y=71+(i%2)*8;
+   ctx.save();ctx.translate(x,y);ctx.rotate(side*.13+(i%2)*.08);
+   ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(-14,19,-8,31);
+   ctx.lineTo(7,31);ctx.quadraticCurveTo(14,16,8,0);ctx.closePath();
+   ctx.fillStyle=grad(ctx,-8,0,8,30,[[0,color(hue+26,78,70)],[1,color(hue-12,65,39)]]);
+   ctx.fill();ctx.strokeStyle=color(hue+33,75,78,.65);ctx.lineWidth=2;ctx.stroke();
+   for(let toe=-1;toe<=1;toe++){ctx.beginPath();ctx.moveTo(toe*4,28);ctx.lineTo(toe*7,36);ctx.strokeStyle=color(hue+48,76,81,.8);ctx.lineWidth=2;ctx.stroke();}
+   ctx.restore();
+  }
+ }
+ if(form.maturity>=3){
+  // Mature stage develops a species-specific dorsal ridge / shell / sail.
+  ctx.save();ctx.globalAlpha=.82;
+  for(let i=0;i<5;i++){
+   const x=-52+i*26, lift=18+((species+i)%3)*7;
+   ctx.beginPath();ctx.moveTo(x-10,-74);ctx.quadraticCurveTo(x,-94-lift,x+10,-74);
+   ctx.closePath();ctx.fillStyle=color(hue+((species*17+i*23)%70),82,62,.72);ctx.fill();
+   ctx.strokeStyle=color(hue+55,88,88,.56);ctx.lineWidth=1.4;ctx.stroke();
+  }
+  ctx.restore();
+ }
  // Tail fin or soft tail grows naturally from the inherited species.
  const tailWave=Math.sin(t*3.6+seed)*16;
  if(fish){
