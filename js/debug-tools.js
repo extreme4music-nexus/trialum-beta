@@ -9,6 +9,9 @@ function unlock(s){if(!s?.settings)return{ok:false,message:'Нема зачув�
 function advance(s,count=1){
  if(!enabled(s))return{ok:false,message:'🔒 Вклучи дебагирање од Поставки.'};
  const n=Number(count);if(!Number.isInteger(n)||![1,7,30].includes(n))return{ok:false,message:'Дозволени се +1, +7 или +30 дена.'};
+ const price={1:100,7:500,30:1000}[n];
+ const paid=E.longplayUseCredits?.(s,price,'Прогрес тест алатка +'+n+' дена');
+ if(!paid?.ok)return paid||{ok:false,message:'Луми-системот не е подготвен.'};
  const before=s.lastDay;
  s.createdAt-=n*E.DAY_MS;
  if(s.longplay){s.longplay.lastTick-=n*12*60000;s.longplay.earlyBonusMs=s.longplay.earlyBonusMs||0;}
