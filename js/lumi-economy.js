@@ -95,11 +95,15 @@ function dailyCare(s,p,day){
  p.joy=Math.max(10,Math.min(100,(Number(p.joy)||0)-rate*.18));
  p.clean=Math.max(10,Math.min(100,(Number(p.clean)||0)-rate*.2));
  if(mine>0&&p.satiety<48){
-  const r=E.petCare(s,p.id,'feed');
-  if(r?.ok){const alloc=I.allocation(s,f.id);if(alloc.reserves[p.id]>0){
-   // feedPrepared already consumes reserve through the supply-chain wrapper.
-   p.satiety=Math.max(p.satiety,58);
-  }}
+  const before=I.allocation(s,f.id);
+  if(before.reserves[p.id]>0&&before.stock>0){
+   s.foodFactory.stock[f.id]=before.stock-1;
+   if(I.consumePetPortion(s,f.id,p.id,before)){
+    p.satiety=Math.min(100,p.satiety+24);
+    p.bond=Math.min(100,(Number(p.bond)||0)+1);
+    root.TrialumCognitiveMemory?.record(p,'feed',{day,food:f.id,quantity:1,source:'automatic-care'});
+   }else s.foodFactory.stock[f.id]=before.stock;
+  }
  }
  if(day%7===0){
   const level=E.evolutionProgress(p).level;
