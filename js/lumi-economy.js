@@ -1,0 +1,209 @@
+/* Trialum Living World 1.5.6 — local Lumi economy and pet care.
+ * Lumi remain fictional, non-transferable, non-redeemable game points.
+ * This module never initiates real-money payments.
+ */
+(function(root){
+'use strict';
+const E=root.TrialumEngine;
+if(!E||E.TRIALUM_LUMI_ECONOMY)return;
+E.TRIALUM_LUMI_ECONOMY=true;
+const DAY=86400000, cap=(n,min=0,max=1e9)=>Math.max(min,Math.min(max,Math.floor(Number(n)||0)));
+const fail=message=>({ok:false,message}), ok=message=>({ok:true,message});
+const original={advance:E.advance,transform:E.longplayTransform};
+function ensure(s){
+ if(!s||!Array.isArray(s.pets))return s;
+ const l=E.ensureLongplay(s);
+ l.lumi=cap(l.lumi??l.credits,0,10000000);
+ l.earned=cap(l.earned,0,100000000);
+ l.bankLedger=Array.isArray(l.bankLedger)?l.bankLedger:[];
+ l.automation=l.automation&&typeof l.automation==='object'?l.automation:{enabled:true,offlineRate:0.25,emergencyCare:true};
+ for(const p of s.pets){
+  p.lumiAccount=p.lumiAccount&&typeof p.lumiAccount==='object'?p.lumiAccount:{balance:0,earned:0,spent:0};
+  p.lumiAccount.balance=cap(p.lumiAccount.balance,0,10000000);
+  p.lumiAccount.earned=cap(p.lumiAccount.earned,0,100000000);
+  p.lumiAccount.spent=cap(p.lumiAccount.spent,0,100000000);
+  p.carePlan=p.carePlan&&typeof p.carePlan==='object'?p.carePlan:{recipeId:'auto',personalReserve:3,allowShared:true,autoGenerate:true};
+ }
+ return s;
+}
+function writeLedger(s,entry){
+ const l=E.ensureLongplay(s);l.bankLedger.push({day:s.lastDay,at:Date.now(),...entry});
+ if(l.bankLedger.length>500)l.bankLedger.splice(0,l.bankLedger.length-500);
+}
+function depositPet(s,p,amount,reason){
+ const n=cap(amount,0,100000);if(!n)return 0;
+ const share=Math.floor(n*0.1),net=n-share;
+ p.lumiAccount.balance=Math.min(10000000,p.lumiAccount.balance+net);
+ p.lumiAccount.earned+=net;
+ E.longplayCredits(s,share,'Милениче придонесе во централната ризница: '+reason);
+ writeLedger(s,{type:'pet-earned',petId:p.id,amount:net,centralShare:share,reason:String(reason).slice(0,80)});
+ return net;
+}
+function transfer(s,petId,amount){
+ ensure(s);const p=s.pets.find(x=>x.id===petId),n=cap(amount,1,1000000);
+ if(!p)return fail('Избери милениче.');
+ if(p.lumiAccount.balance<n)return fail('Нема доволно Луми на личната сметка на миленичето.');
+ p.lumiAccount.balance-=n;E.longplayCredits(s,n,'Пренос од сметка на милениче');
+ writeLedger(s,{type:'pet-to-central',petId,amount:n});return ok('Лумите се префрлени во централната ризница.');
+}
+function spendPet(s,p,amount,reason){
+ const n=cap(amount,1,1000000),l=E.ensureLongplay(s);
+ if(p.lumiAccount.balance>=n){p.lumiAccount.balance-=n;p.lumiAccount.spent+=n;writeLedger(s,{type:'pet-spent',petId:p.id,amount:n,reason});return true;}
+ const missing=n-p.lumiAccount.balance;
+ if(l.credits<missing)return false;
+ if(p.lumiAccount.balance){p.lumiAccount.spent+=p.lumiAccount.balance;p.lumiAccount.balance=0;}
+ const r=E.longplayUseCredits?E.longplayUseCredits(s,missing,reason):null;
+ if(!r?.ok)return false;
+ writeLedger(s,{type:'central-support',petId:p.id,amount:missing,reason});return true;
+}
+function recipeFor(s,p){
+ const recipes=E.foodRecipes||[],plan=p.carePlan||{};
+ return recipes.find(f=>f.id===plan.recipeId&&E.feedCompatible(E.SPECIES[p.species],f,p))||
+  recipes.find(f=>E.feedCompatible(E.SPECIES[p.species],f,p))||null;
+}
+function dailyCare(s,p,day){
+ const l=E.ensureLongplay(s),I=root.TrialumWarehouseInventory;
+ if(!l.automation.enabled||!I)return;
+ const f=recipeFor(s,p);if(!f)return;
+ const plan=p.carePlan||{},need=Math.max(1,Math.min(5,cap(plan.personalReserve,1,5)));
+ let view=I.allocation(s,f.id),mine=view.reserves[p.id]||0;
+ if(mine<need&&plan.allowShared!==false){
+  const take=Math.min(5,need-mine,view.bins.rack+view.bins.cold+view.bins.packing);
+  let left=take;
+  for(const zone of ['rack','cold','packing'])while(left&&I.allocation(s,f.id).bins[zone]>0){
+   const r=I.transferPet(s,E.foodRecipes,{op:'supply',recipe:f.id,petId:p.id,zone,amount:1},
+    (pet,formula)=>E.feedCompatible(E.SPECIES[pet.species],formula,pet));
+   if(!r.ok)break;left--;
+  }
+ }
+ view=I.allocation(s,f.id);mine=view.reserves[p.id]||0;
+ if(mine<1&&plan.autoGenerate!==false&&plan.emergencyCare!==false){
+  const rate=Math.max(1,Math.round((f.cost?.biomass||8)*.8+(f.cost?.compounds||4)*1.5));
+  if(spendPet(s,p,rate,'Нитно автоматско снабдување со храна')){
+   s.foodFactory.stock[f.id]=(s.foodFactory.stock[f.id]||0)+1;
+   const current=I.allocation(s,f.id);
+   // Move the newly produced canonical portion to this pet's own reserve.
+   const zone=current.bins.rack?'rack':current.bins.cold?'cold':current.bins.packing?'packing':null;
+   if(zone)I.transferPet(s,E.foodRecipes,{op:'supply',recipe:f.id,petId:p.id,zone,amount:1},
+    (pet,formula)=>E.feedCompatible(E.SPECIES[pet.species],formula,pet));
+  }
+ }
+ // Offline simulation is intentionally slower and protective. Needs never hit zero.
+ const rate=Math.max(.04,Math.min(.3,Number(l.automation.offlineRate)||.25));
+ p.satiety=Math.max(12,Math.min(100,(Number(p.satiety)||0)-rate));
+ p.energy=Math.max(12,Math.min(100,(Number(p.energy)||0)-rate*.45));
+ p.joy=Math.max(10,Math.min(100,(Number(p.joy)||0)-rate*.18));
+ p.clean=Math.max(10,Math.min(100,(Number(p.clean)||0)-rate*.2));
+ if(mine>0&&p.satiety<48){
+  const r=E.petCare(s,p.id,'feed');
+  if(r?.ok){const alloc=I.allocation(s,f.id);if(alloc.reserves[p.id]>0){
+   // feedPrepared already consumes reserve through the supply-chain wrapper.
+   p.satiety=Math.max(p.satiety,58);
+  }}
+ }
+ if(day%7===0){
+  const level=E.evolutionProgress(p).level;
+  const gross=Math.max(1,Math.floor((2+Math.sqrt(level)*1.35)*rate*4));
+  depositPet(s,p,gross,'Симулирана работа и помош');
+ }
+}
+function advance(s,now){
+ ensure(s);const before=s.lastDay,r=original.advance(s,now),days=Math.min(365,Math.max(0,s.lastDay-before));
+ if(days)for(let i=1;i<=days;i++)for(const p of s.pets)dailyCare(s,p,before+i);
+ return r;
+}
+const minParents=target=>target<7?2:target<9?3:4;
+function mergeMemory(desc,sources){
+ const api=root.TrialumCognitiveMemory;if(!api)return;
+ const sourceRows=[];
+ for(const p of sources){
+  const m=api.ensure(p);
+  sourceRows.push({petId:p.id,name:String(p.name||'').slice(0,80),species:p.species,
+   birthDay:p.birthDay,version:m.version,
+   eventLedger:m.eventLedger.map(e=>({...e,originPetId:e.originPetId||p.id})),
+   receiptRuns:JSON.parse(JSON.stringify(m.receiptRuns||[])),
+   archivedReceipts:JSON.parse(JSON.stringify(m.archivedReceipts||{})),
+   self:JSON.parse(JSON.stringify(m.self)),owner:JSON.parse(JSON.stringify(m.owner)),
+   social:JSON.parse(JSON.stringify(m.social)),associations:JSON.parse(JSON.stringify(m.associations)),
+   world:JSON.parse(JSON.stringify(m.world||{visited:{}})),graph:JSON.parse(JSON.stringify(m.graph||{nodes:{},edges:{}}))});
+ }
+ const m=api.ensure(desc);m.ancestralMemories=Array.isArray(m.ancestralMemories)?m.ancestralMemories:[];
+ const existing=new Set(m.ancestralMemories.map(x=>x.petId));
+ for(const row of sourceRows)if(!existing.has(row.petId))m.ancestralMemories.push(row);
+ m.ancestralMemories.sort((a,b)=>String(a.petId).localeCompare(String(b.petId)));
+ m.migrationMetadata={...m.migrationMetadata,origin:'mutation-merge',mergedFrom:sources.map(x=>x.id),mergedAtDay:desc.birthDay};
+}
+function mergeParents(s,sourceIds,target){
+ ensure(s);if(!Array.isArray(sourceIds))sourceIds=[sourceIds];
+ const req=E.longplayLineages?.[target],ids=[...new Set(sourceIds)].filter(Boolean);
+ const sources=ids.map(id=>s.pets.find(p=>p.id===id)).filter(Boolean);
+ if(!req||sources.length<minParents(target))return fail('Оваа еволуција бара најмалку '+minParents(target)+' развиени родители.');
+ if(sources.length!==ids.length||sources.some(p=>p.species!==req.source||E.evolutionProgress(p).level<(req.sourceLevel||1)))
+  return fail('Избраните миленици мора да бидат од истата претходна линија и да го достигнале потребното ниво.');
+ const primary=sources[0],backup=JSON.stringify({pets:s.pets,selectedPet:s.selectedPet,longplay:s.longplay,foodFactory:s.foodFactory});
+ const result=original.transform(s,primary.id,target);if(!result?.ok)return result;
+ const mergedBalance=sources.reduce((n,p)=>n+(p.lumiAccount?.balance||0),0);
+ primary.lumiAccount={balance:Math.min(10000000,mergedBalance),earned:sources.reduce((n,p)=>n+(p.lumiAccount?.earned||0),0),spent:sources.reduce((n,p)=>n+(p.lumiAccount?.spent||0),0)};
+ primary.ageDays=Math.max(...sources.map(p=>p.ageDays||0));
+ for(const k of ['satiety','joy','energy','clean','bond'])primary[k]=Math.round(sources.reduce((n,p)=>n+(Number(p[k])||0),0)/sources.length);
+ primary.evolution.xp=sources.reduce((n,p)=>n+(p.evolution?.xp||0),0);
+ primary.evolution.earned=sources.reduce((n,p)=>n+(p.evolution?.earned||0),0);
+ primary.evolution.trained=sources.reduce((n,p)=>n+(p.evolution?.trained||0),0);
+ primary.evolution.socialDays=Object.assign({},...sources.map(p=>p.evolution?.socialDays||{}));
+ primary.ancestry=Array.isArray(primary.ancestry)?primary.ancestry:[];
+ for(const p of sources){
+  primary.ancestry.push({petId:p.id,name:p.name,species:p.species,level:E.evolutionProgress(p).level,birthDay:p.birthDay,mergedAtDay:s.lastDay});
+  for(const a of p.ancestry||[])primary.ancestry.push({...a});
+ }
+ primary.ancestry=[...new Map(primary.ancestry.map(a=>[a.petId,a])).values()];
+ mergeMemory(primary,sources);
+ const I=root.TrialumWarehouseInventory;
+ if(I)for(const f of E.foodRecipes||[]){
+  for(const p of sources.slice(1)){
+   let count=I.allocation(s,f.id).reserves[p.id]||0;
+   while(count-->0){
+    const zone=['rack','cold','packing'].find(z=>I.allocation(s,f.id).bins[z]>0);
+    if(!zone)break;
+    I.transferPet(s,E.foodRecipes,{op:'return',recipe:f.id,petId:p.id,zone,amount:1});
+    I.transferPet(s,E.foodRecipes,{op:'supply',recipe:f.id,petId:primary.id,zone,amount:1},
+     (pet,formula)=>E.feedCompatible(E.SPECIES[pet.species],formula,pet));
+   }
+  }
+ }
+ s.pets=s.pets.filter(p=>p===primary||!ids.includes(p.id));
+ s.selectedPet=primary.id;
+ writeLedger(s,{type:'mutation-merge',petId:primary.id,parents:ids,amount:mergedBalance});
+ return ok('Мутацијата ги спои '+sources.length+' милениња. Историјата и мемориите се зачувани со потекло за секој претходник.');
+}
+function purchaseDayPass(s,days){
+ const cost={1:100,7:500,30:1000}[Number(days)];
+ if(!cost)return fail('Избери +1, +7 или +30 дена.');
+ const l=E.ensureLongplay(s);if(l.credits<cost)return fail('Потребни се '+cost+' Луми.');
+ const r=E.longplayUseCredits(s,cost,'Временски пас '+days+' дена');if(!r.ok)return r;
+ l.dayPasses=Math.min(365,(l.dayPasses||0)+Number(days));
+ return ok('Купени се '+days+' дена за '+cost+' Луми.');
+}
+E.ensureLumiEconomy=ensure;
+E.transferPetLumi=transfer;
+E.longplayUseCredits=(s,value,reason)=>{ensure(s);const l=E.ensureLongplay(s),n=cap(value,1,10000000);if(l.credits<n)return fail('Потребни се '+n+' Луми.');l.credits-=n;l.ledger.push({day:s.lastDay,value:-n,reason:String(reason||'Трошење').slice(0,80),type:'spent'});return ok('Потрошени се '+n+' Луми.');};
+E.purchaseDayPass= purchaseDayPass;
+E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
+E.advance=advance;
+E.lumiStoreCatalog=Object.freeze([
+ {id:'seed-kit',name:'Семиња за градина',kind:'garden',cost:35},
+ {id:'fruit-box',name:'Овошје за складиште',kind:'food',cost:24},
+ {id:'vegetable-box',name:'Зеленчук за складиште',kind:'food',cost:24},
+ {id:'pet-toy',name:'Играчка за милениче',kind:'toy',cost:60},
+ {id:'pet-clothing',name:'Облека за милениче',kind:'clothing',cost:90},
+ {id:'care-kit',name:'Пакет за здравје',kind:'care',cost:45}
+]);
+E.lumiPurchase=function(s,itemId){
+ ensure(s);const item=E.lumiStoreCatalog.find(x=>x.id===itemId);if(!item)return fail('Непознат производ.');
+ const l=E.ensureLongplay(s);if(l.credits<item.cost)return fail('Недоволно Луми.');
+ const r=E.longplayUseCredits(s,item.cost,'Продавница: '+item.name);if(!r.ok)return r;
+ l.inventory=l.inventory&&typeof l.inventory==='object'?l.inventory:{};l.inventory[item.id]=(l.inventory[item.id]||0)+1;
+ writeLedger(s,{type:'store-purchase',itemId:item.id,amount:item.cost});
+ return ok(item.name+' е додадено во залихата.');
+};
+E.longplayDailyCare=dailyCare;
+})(typeof globalThis!=='undefined'?globalThis:this);
