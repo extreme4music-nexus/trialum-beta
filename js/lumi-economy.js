@@ -138,13 +138,15 @@ function mergeMemory(desc,sources){
  m.migrationMetadata={...m.migrationMetadata,origin:'mutation-merge',mergedFrom:sources.map(x=>x.id),mergedAtDay:desc.birthDay};
 }
 function mergeParents(s,sourceIds,target){
- ensure(s);if(!Array.isArray(sourceIds))sourceIds=[sourceIds];
+ if(!Array.isArray(sourceIds))sourceIds=[sourceIds];
  const req=E.longplayLineages?.[target],ids=[...new Set(sourceIds)].filter(Boolean);
- const sources=ids.map(id=>s.pets.find(p=>p.id===id)).filter(Boolean);
+ const sources=ids.map(id=>s?.pets?.find(p=>p.id===id)).filter(Boolean);
  if(!req||sources.length<minParents(target))return fail('Оваа еволуција бара најмалку '+minParents(target)+' развиени родители.');
  if(sources.length!==ids.length||sources.some(p=>p.species!==req.source||E.evolutionProgress(p).level<(req.sourceLevel||1)))
   return fail('Избраните миленици мора да бидат од истата претходна линија и да го достигнале потребното ниво.');
- const primary=sources[0],backup=JSON.stringify({pets:s.pets,selectedPet:s.selectedPet,longplay:s.longplay,foodFactory:s.foodFactory});
+ const sourceIdentity=sources.map(p=>({petId:p.id,name:p.name,species:p.species,level:E.evolutionProgress(p).level,birthDay:p.birthDay}));
+ ensure(s);
+ const primary=sources[0];
  const result=original.transform(s,primary.id,target);if(!result?.ok)return result;
  const mergedBalance=sources.reduce((n,p)=>n+(p.lumiAccount?.balance||0),0);
  primary.lumiAccount={balance:Math.min(10000000,mergedBalance),earned:sources.reduce((n,p)=>n+(p.lumiAccount?.earned||0),0),spent:sources.reduce((n,p)=>n+(p.lumiAccount?.spent||0),0)};
@@ -155,27 +157,21 @@ function mergeParents(s,sourceIds,target){
  primary.evolution.trained=sources.reduce((n,p)=>n+(p.evolution?.trained||0),0);
  primary.evolution.socialDays=Object.assign({},...sources.map(p=>p.evolution?.socialDays||{}));
  primary.ancestry=Array.isArray(primary.ancestry)?primary.ancestry:[];
- for(const p of sources){
-  primary.ancestry.push({petId:p.id,name:p.name,species:p.species,level:E.evolutionProgress(p).level,birthDay:p.birthDay,mergedAtDay:s.lastDay});
-  for(const a of p.ancestry||[])primary.ancestry.push({...a});
- }
+ for(const parent of sourceIdentity)primary.ancestry.push({...parent,mergedAtDay:s.lastDay});
+ for(const p of sources)for(const ancestor of p.ancestry||[])primary.ancestry.push({...ancestor});
  primary.ancestry=[...new Map(primary.ancestry.map(a=>[a.petId,a])).values()];
  mergeMemory(primary,sources);
  const I=root.TrialumWarehouseInventory;
- if(I)for(const f of E.foodRecipes||[]){
-  for(const p of sources.slice(1)){
-   let count=I.allocation(s,f.id).reserves[p.id]||0;
-   while(count-->0){
-    const zone=['rack','cold','packing'].find(z=>I.allocation(s,f.id).bins[z]>0);
-    if(!zone)break;
-    I.transferPet(s,E.foodRecipes,{op:'return',recipe:f.id,petId:p.id,zone,amount:1});
-    I.transferPet(s,E.foodRecipes,{op:'supply',recipe:f.id,petId:primary.id,zone,amount:1},
-     (pet,formula)=>E.feedCompatible(E.SPECIES[pet.species],formula,pet));
-   }
+ if(I)for(const f of E.foodRecipes||[])for(const p of sources.slice(1)){
+  let count=I.allocation(s,f.id).reserves[p.id]||0;
+  while(count-->0){
+   const zone=['rack','cold','packing'].find(z=>I.allocation(s,f.id).bins[z]>0);if(!zone)break;
+   I.transferPet(s,E.foodRecipes,{op:'return',recipe:f.id,petId:p.id,zone,amount:1});
+   I.transferPet(s,E.foodRecipes,{op:'supply',recipe:f.id,petId:primary.id,zone,amount:1},
+    (pet,formula)=>E.feedCompatible(E.SPECIES[pet.species],formula,pet));
   }
  }
- s.pets=s.pets.filter(p=>p===primary||!ids.includes(p.id));
- s.selectedPet=primary.id;
+ s.pets=s.pets.filter(p=>p===primary||!ids.includes(p.id));s.selectedPet=primary.id;
  writeLedger(s,{type:'mutation-merge',petId:primary.id,parents:ids,amount:mergedBalance});
  return ok('Мутацијата ги спои '+sources.length+' милениња. Историјата и мемориите се зачувани со потекло за секој претходник.');
 }
