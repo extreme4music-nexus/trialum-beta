@@ -132,6 +132,11 @@ function pets(s){
  b(care.allowShared===false?'Вклучи заедничка залиха':'Исклучи заедничка залиха','careSharedToggle')+
  b(care.autoGenerate===false?'Вклучи нитно снабдување':'Исклучи нитно снабдување','careAutoToggle')+
  b('Резерва 1 порција','careReserve','data-reserve="1"')+b('Резерва 3 порции','careReserve','data-reserve="3"')+b('Резерва 5 порции','careReserve','data-reserve="5"')+
+ '<h3>🏥 Амбуланта и аптека</h3><p>Виртуелно здравје '+Math.round(p.health??100)+'% · состојба '+esc(p.illness||'добра')+'. Препаратите се само за игра и не се медицински совет.</p>'+
+ b('👩‍⚕️ Преглед · 20 Луми','clinicVisit','',s.longplay.credits<20&&wallet.balance<20)+
+ '<div class="cards">'+(E.petMedicines||[]).map(m=>'<div class="card"><b>💊 '+esc(m.name)+'</b><p>'+m.cost+' Луми · во залиха '+(p.medicineInventory?.[m.id]||0)+'</p>'+
+ b('Купи','pharmacyBuy','data-medicine="'+m.id+'"',s.longplay.credits<m.cost&&wallet.balance<m.cost)+
+ b('Примени','pharmacyUse','data-medicine="'+m.id+'"',(p.medicineInventory?.[m.id]||0)<1)+'</div>').join('')+'</div>'+
  '</section>':'')+'<div id="selectedPetMount"></div><details class="game-accordion"><summary>🎓 Обука за избраниот миленик</summary><p class="desc">Вештините се отклучуваат постепено — поради сè потешките епохи, високите тренинзи бараат месеци развој.</p><div class="cards">'+training+'</div></details>'+
  (p?(root.TrialumPetChat?.render?.(s,p)||''):'')+
  '<h3>🚚 Преселба меѓу биосветови</h3><div class="btn-line">'+s.habitats.map(h=>b('↔ '+esc(h.name),'transfer','data-id="'+esc(h.id)+'"',!p||p.habitatId===h.id)).join('')+'</div>'+
@@ -401,6 +406,9 @@ root.TrialumExpansion={
  case 'petLumiTransfer':{const p=E.currentPet(s);result=p?E.transferPetLumi(s,p.id,p.lumiAccount?.balance||0):{ok:false,message:'Избери милениче.'};break;}
  case 'careSharedToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.allowShared=p.carePlan.allowShared===false;result={ok:true,message:'Поставките за заедничка храна се зачувани.'};}break;}
  case 'careAutoToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.autoGenerate=p.carePlan.autoGenerate===false;result={ok:true,message:'Поставките за автоматско снабдување се зачувани.'};}break;}
+ case 'clinicVisit':{const p=E.currentPet(s);result=E.petClinicVisit(s,p?.id);break;}
+ case 'pharmacyBuy':{const p=E.currentPet(s);result=E.petPharmacyBuy(s,p?.id,b.dataset.medicine);break;}
+ case 'pharmacyUse':{const p=E.currentPet(s);result=E.petPharmacyUse(s,p?.id,b.dataset.medicine);break;}
  case 'careReserve':{const p=E.currentPet(s),n=Number(b.dataset.reserve);if(!p||![1,3,5].includes(n))result={ok:false,message:'Невалидна резерва.'};else{p.carePlan.personalReserve=n;result={ok:true,message:'Резервата е поставена на '+n+' порции.'};}break;}
  case 'debugDays':result=E.debugAdvanceDays(s,Number(b.dataset.days));break;
  case 'debugToggle':result=E.debugToggle(s);break;
