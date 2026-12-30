@@ -23,7 +23,13 @@ function food(s){
 }
 function dna(s){
  const r=E.ensureResearch(s),p=E.currentPet(s),lv=p?E.evolutionProgress(p).level:0,ok=r.level>=6&&lv>=22;
- return '<div class="tab-main"><h2>🧬 ДНК-архитектура</h2><p class="desc">Само фантастични визуелни гени. Нема вистинска ДНК, биолошки процедури или промени на живи организми.</p><p class="notice">'+(ok?'✅ Дизајнерот е отклучен':'🔒 Потребни се лабораторија ниво 6 и избран миленик ниво 22.')+' · Цена: 25 молекули + 15 сознание + една лабораториска акција.</p>'+
+ const target=p?Number(p.species)+1:0,req=target?E.longplayLineages?.[target]:null;
+ const gate=target>=4&&E.longplayRequirements?E.longplayRequirements(s,target):null;
+ const parents=req?(s.pets||[]).filter(x=>x.species===req.source):[];
+ const ready=parents.filter(x=>E.evolutionProgress(x).level>=(req.sourceLevel||1));
+ const required=target<7?2:target<9?3:4;
+ const evolution=gate?'<section class="card dna-evolution"><h3>🧬 Еволуција во '+esc(E.SPECIES[target]?.name||'следен вид')+'</h3><p>'+esc(req.description||'Спои развиени миленици од претходниот вид.')+'</p><p class="notice">Родители: '+ready.length+'/'+required+' на ниво '+req.sourceLevel+' или повисоко. Условите за лабораторија, истражување, ден и живеалиште се проверуваат дополнително.</p><ul>'+gate.items.map(x=>'<li>'+ (x.ok?'✅ ':'🔒 ')+esc(x.label)+' · '+esc(x.value)+'</li>').join('')+'</ul><div class="cards">'+parents.map(x=>'<label class="card"><input type="checkbox" data-dna-parent="'+esc(x.id)+'" '+(E.evolutionProgress(x).level<(req.sourceLevel||1)?'disabled':'')+'> '+esc(x.name)+' · ниво '+E.evolutionProgress(x).level+'</label>').join('')+'</div>'+btn('🧬 Спои родители и еволуирај','dnaEvolve','data-target="'+target+'" class="primary"',!gate.ok||ready.length<required)+'</section>':'';
+ return '<div class="tab-main"><h2>🧬 ДНК-архитектура</h2><p class="desc">Само фантастични визуелни гени. Нема вистинска ДНК, биолошки процедури или промени на живи организми.</p><p class="notice">'+(ok?'✅ Дизајнерот е отклучен':'🔒 Потребни се лабораторија ниво 6 и избран миленик ниво 22.')+' · Цена: 25 молекули + 15 сознание + една лабораториска акција.</p>'+evolution+
  (p?'<h3>'+esc(p.name)+'</h3><div class="dna-form"><label for="dnaHue">Боја на суштеството</label><input type="range" min="0" max="359" id="dnaHue" value="'+Math.round(p.hue)+'"><label for="dnaEyes">Број очи</label><select id="dnaEyes">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(p.eyes===n?' selected':'')+'>'+n+'</option>').join('')+'</select><label for="dnaShape">Форма на тело</label><select id="dnaShape">'+[['jelly','Течна'],['crystal','Кристална'],['leaf','Лисна'],['cloud','Облачна']].map(x=>'<option value="'+x[0]+'"'+(p.shape===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'+btn('🧬 Примени уникатен геном','dnaEdit','class="primary"',!ok||s.labActions<1)+'</div>'+(p.genome?'<p class="small">Генетски потпис: '+esc(p.genome.signature)+'</p>':''):'<p>Избери милениче за дизајн.</p>')+'</div>';
 }
 function gallery(s){
@@ -70,7 +76,7 @@ function warehouse(s){
  '<div class="btn-line"><button data-tab="food">⚗️ Лабораторија за храна</button><button data-tab="pets">🐾 Миленици</button></div></div>';
 }
 const pages={research,food,warehouse,dna,achievements:gallery};
-const actions=new Set(['study','upgradeLab','unlockSpecies','craftFood','feedFood','warehouseMove','warehousePet','cognitiveAction','dnaEdit','saveScreenshot','shareScreenshot','shareAchievement']);
+const actions=new Set(['study','upgradeLab','unlockSpecies','craftFood','feedFood','warehouseMove','warehousePet','cognitiveAction','dnaEdit','dnaEvolve','saveScreenshot','shareScreenshot','shareAchievement']);
 function handle(action,b,s,ctx){
  let r=null,sfx='grow';
  switch(action){
@@ -99,6 +105,10 @@ function handle(action,b,s,ctx){
  }
  case 'feedFood':r=E.feedPrepared(s,s.selectedPet,b.dataset.recipe);sfx='feed';break;
  case 'cognitiveAction':r=E.cognitiveAction(s,s.selectedPet,b.dataset.kind);sfx='select';break;
+ case 'dnaEvolve':{
+  const ids=[...document.querySelectorAll('[data-dna-parent]:checked')].map(x=>x.dataset.dnaParent);
+  r=E.longplayTransform?E.longplayTransform(s,ids,Number(b.dataset.target)):{ok:false,message:'Нема достапен DNA mutation engine.'};break;
+ }
  case 'dnaEdit':r=E.editFictionalGenes(s,s.selectedPet,{hue:Number(document.getElementById('dnaHue')?.value),eyes:Number(document.getElementById('dnaEyes')?.value),shape:document.getElementById('dnaShape')?.value});break;
  case 'saveScreenshot':root.TrialumMedia.open(s,{defaultAction:'save'});return;
  case 'shareScreenshot':root.TrialumMedia.open(s,{defaultAction:'share'});return;
