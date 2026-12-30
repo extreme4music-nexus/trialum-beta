@@ -1,4 +1,4 @@
-/* Trialum v44 — locked beta real-money catalog and no local credit grant. */
+/* Trialum Living World 1.5.6 — adult-gated Lumi catalog remains fail-closed until Billing/server setup. */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -10,7 +10,7 @@ const B=require('../js/locked-billing.js');
 const test=(name,fn)=>{fn();console.log('PASS',name)};
 function world(){const s=E.newGame('real');s.longplay.credits=10;s.longplay.earned=25;return s;}
 test('exact owner-supplied future USD prices are predeclared',()=>{
- assert.deepEqual(B.PRODUCTS.map(x=>[x.credits,x.usdCents]),[[100,99],[750,499],[1500,1000]]);
+ assert.deepEqual(B.PRODUCTS.map(x=>[x.lumi,x.usdCents]),[[1000,99],[7500,499],[30000,1000]]);
  assert.deepEqual(B.PRODUCTS.map(x=>x.displayPrice),['$0.99','$4.99','$10.00']);
 });
 test('purchase remains hard-disabled even without UI',()=>{
@@ -31,7 +31,7 @@ test('client cannot grant credits by faking any receipt',()=>{
 });
 test('engine and persisted world explicitly keep store disabled',()=>{
  const s=world();
- assert.equal(B.BETA_LOCKED,true);
+ assert.equal(B.BETA_LOCKED,true);\n assert.deepEqual(B.PRODUCTS.map(x=>x.id),['trialum.lumi.1000','trialum.lumi.7500','trialum.lumi.30000']);
  assert.equal(E.longplayPayments.enabled,false);
  assert.equal(s.longplay.storeEnabled,false);
  assert.equal(s.longplay.purchasesEnabled,false);
@@ -45,4 +45,4 @@ test('future catalog cards are noninteractive in beta',()=>{
  assert(ui.includes('button disabled aria-disabled="true"'));
  assert(sw.includes('js/locked-billing.js'));
 });
-console.log('V44 LOCKED BILLING TESTS PASSED');
+console.log('1.5.6 LOCKED BILLING TESTS PASSED');
