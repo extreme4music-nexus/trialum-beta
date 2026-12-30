@@ -33,15 +33,15 @@ function hints(s,screen='lab',petId=null,lang='en'){
  const stage=E.PHASE_REQ?.[s.stage];
  if(stage&&s.compounds<stage.compounds)add('molecules','Synthesize molecules for the next evolutionary stage.','Синтетизирај молекули за следната еволутивна фаза.','lab');
  if(stage&&s.insight<stage.insight)add('insight','Run scientific analysis to gain more insight.','Прави научна анализа за повеќе сознанија.','lab');
- if(s.labActions===0)add('lab-actions','Lab actions are exhausted. Restore one with a game credit, or let time refill them.','Лабораториските акции се истрошени. Купи една за еден кредит или почекај временско обновување.','lab');
+ if(s.labActions===0)add('lab-actions','Lab actions are exhausted. Restore one with 1 Lumi, or let time refill them.','Лабораториските акции се истрошени. Купи една за 1 Луми или почекај временско обновување.','lab');
  if((s.stage||0)>=6&&(!s.habitats||!s.habitats.length))add('habitat','Build your first habitat through its five construction steps.','Изгради прво живеалиште преку петте градежни чекори.','habitats');
  const h=E.currentHabitat?.(s);
  if(h&&E.envScore?.(h)<58)add('habitat-quality','Habitat quality is low: check oxygen, toxins, cleanliness and minerals.','Квалитетот на биосветот е низок: провери кислород, токсини, чистота и минерали.','habitats');
  if(p&&Number(p.satiety)<40)add('hungry','This pet is hungry: produce compatible food, supply its home reserve, then feed it.','Миленичето е гладно: произведи соодветна храна, префрли ја во домашна резерва и нахрани го.','food');
- if(p&&p.actionsLeft===0)add('pet-actions','This pet has no actions: restore its personal allowance with earned credits or wait.','Ова милениче нема акции: дополни го со заработени кредити или почекај.','pets');
+ if(p&&p.actionsLeft===0)add('pet-actions','This pet has no actions: restore its personal allowance with Lumi or wait.','Ова милениче нема акции: дополни го со заработени Луми или почекај.','pets');
  const plants=[...(s.agro?.gardenPlants||[]),...(s.habitats||[]).flatMap(x=>x.flora||[])];
  if(plants.some(z=>!z.dead&&(Number(z.hydration)<35||Number(z.health)<40)))add('plants','Plants need urgent water or care before further day skipping.','Растенијата имаат потреба од вода и нега пред прескокнување денови.','plants');
- if(p&&p.satiety>=40&&s.pets.length&&screen==='pets')add('training','Train an unlocked pet skill to develop abilities and earn credits.','Тренирај отклучена вештина за развој и заработка на кредити.','pets');
+ if(p&&p.satiety>=40&&s.pets.length&&screen==='pets')add('training','Train an unlocked pet skill to develop abilities and earn Lumi.','Тренирај отклучена вештина за развој и заработка на Луми.','pets');
  if(!out.length)add('research','Check your next lab upgrade, pet training and plant care needs.','Провери ги следните надградби, тренингот и растенијата.','research');
  return out.slice(0,5);
 }
@@ -52,17 +52,17 @@ function answer(question,s,p,opts={}){
  // deterministic, never cloud inference; responses are pet-private and game fact only
  if(/[\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Han}\p{Script=Greek}\p{Script=Devanagari}]/u.test(raw))
   return "In this beta, pet conversations work in English only. Other languages may not work correctly. Please ask me in English.";
- if(/\b(hello|hi|hey|greetings)\b/.test(q))return "Hello! I'm "+who+". I can help with food, credits, actions, plants, habitats, research, and what to do next.";
+ if(/\b(hello|hi|hey|greetings)\b/.test(q))return "Hello! I'm "+who+". I can help with food, Lumi, actions, plants, habitats, research, and what to do next.";
  if(/\b(food|feed|hungry|eat|recipe|warehouse)\b/.test(q))
   return "To get food: open More > Food, produce a compatible recipe in the Nutrition Laboratory, move portions through the Warehouse into this pet's Home Reserve, then press Feed in Pets. Check the pet's actions and food compatibility.";
  if(/\b(credits?|earn|rewards?|money|currency)\b/.test(q))
-  return "Earn in-game credits from pet training and care, research, evolutionary milestones, and achievements. Tap Credits in the top HUD to see your balance. When an action runs out, one earned credit restores one action. Real-money purchases are disabled in this beta.";
+  return "Earn Lumi through pet training and care, research, evolutionary milestones, and achievements. Tap Lumi in the top HUD to see your balance. When an action runs out, one Lumi restores one action. Real-money purchases are disabled in this beta.";
  if(/\b(day|skip|pass|time travel)\b/.test(q))
-  return "Tap Day in the upper HUD to buy day passes, then use them whenever you choose. One day costs 50 earned credits; larger packs get discounts. Check plants and pets first — skipping runs full daily simulation and neglect can harm them.";
+  return "Tap Day in the upper HUD to buy day passes, then use them whenever you choose. Day passes cost 100 Lumi for 1 day, 500 Lumi for 7 days, or 1,000 Lumi for 30 days. Check plants and pets first — skipping runs full daily simulation and neglect can harm them.";
  if(/\b(plants?|water|seedlings?|flora|greenhouse|garden)\b/.test(q))
   return "Open More > Flora. Research a plant, produce seedlings in the Laboratory, grow and water them in a compatible greenhouse bed or pool, then transplant mature healthy plants. Check hydration before skipping days.";
  if(/\b(actions?|refill|out of moves|no more moves|energy)\b/.test(q))
-  return "Each lab, pet, habitat and greenhouse has its own action allowance. When actions run out, use the contextual Restore Actions button to add one or a pack for one earned credit per action, or wait for time to refill them.";
+  return "Each lab, pet, habitat and greenhouse has its own action allowance. When actions run out, use the contextual Restore Actions button to add one or a pack for 1 Lumi per action, or wait for time to refill them.";
  if(/\b(friend|social|age|invite|message|shared room)\b/.test(q))
   return "Friends and shared rooms are optional. They require adult Google Play Age Signals verification, explicit social consent and server authorization. Unknown or underage status stays offline; the main game still works.";
  if(/\b(ai|llm|model|memory|remember|chat)\b/.test(q))
