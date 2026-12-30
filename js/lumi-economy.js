@@ -293,13 +293,13 @@ E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
 E.lumiMutationCost=target=>50+Number(target)*25;
 E.advance=advance;
 const BASE_STORE=Object.freeze([
- {id:'seed-kit',name:'Семиња за градина',kind:'garden',category:'garden',cost:35,image:3,storage:'Централен магацин',description:'Семиња за расадникот и активните градинарски леи.'},
- {id:'fruit-box',name:'Кутија со овошје',kind:'food',category:'food',cost:24,image:0,storage:'Стовариште · ладилник',recipeId:'lumen',portions:6,description:'Шест порции овошна формула за канонскиот магацин.'},
- {id:'vegetable-box',name:'Кутија со зеленчук',kind:'food',category:'food',cost:24,image:0,storage:'Стовариште · полица',recipeId:'verdant',portions:6,description:'Шест порции зеленчукова формула за канонскиот магацин.'},
- {id:'pet-toy',name:'Мека играчка',kind:'toy',category:'toys',cost:60,image:1,storage:'Централна залиха → лична залиха',description:'Играчка што може да се додели на избрано милениче.'},
- {id:'pet-clothing',name:'Тиркизна јакничка',kind:'clothing',category:'clothing',cost:90,image:2,storage:'Централна залиха → лична залиха',description:'Облека за колекцијата на избрано милениче.'},
- {id:'care-kit',name:'Пакет за благосостојба',kind:'care',category:'care',cost:45,image:4,storage:'Централна залиха → лична залиха',description:'Залиха за понатамошни виртуелни грижи.'},
- {id:'habitat-crystal',name:'Кристал за живеалиште',kind:'habitat',category:'other',cost:70,image:5,storage:'Централна залиха → лична залиха',description:'Декоративен елемент за идните домови на милениците.'}
+ {id:'seed-kit',name:'Семиња за градина',nameEn:'Garden seed pack',kind:'garden',category:'garden',cost:35,image:3,storage:'Централен магацин',description:'Семиња за расадникот и активните градинарски леи.',descriptionEn:'Seeds for the nursery and active garden beds.'},
+ {id:'fruit-box',name:'Кутија со овошје',nameEn:'Fruit supply box',kind:'food',category:'food',cost:24,image:0,storage:'Стовариште · ладилник',storageEn:'Food warehouse · cold storage',recipeId:'lumen',portions:6,description:'Шест порции овошна формула за канонскиот магацин.',descriptionEn:'Six portions of the fruit recipe, delivered to the canonical warehouse.'},
+ {id:'vegetable-box',name:'Кутија со зеленчук',nameEn:'Vegetable supply box',kind:'food',category:'food',cost:24,image:0,storage:'Стовариште · полица',storageEn:'Food warehouse · rack',recipeId:'verdant',portions:6,description:'Шест порции зеленчукова формула за канонскиот магацин.',descriptionEn:'Six portions of the vegetable recipe, delivered to the canonical warehouse.'},
+ {id:'pet-toy',name:'Мека играчка',nameEn:'Soft pet toy',kind:'toy',category:'toys',cost:60,image:1,storage:'Централна залиха → лична залиха',storageEn:'Central stock → pet inventory',description:'Играчка што може да се додели на избрано милениче.',descriptionEn:'A toy that can be assigned to the selected pet.'},
+ {id:'pet-clothing',name:'Тиркизна јакничка',nameEn:'Turquoise pet jacket',kind:'clothing',category:'clothing',cost:90,image:2,storage:'Централна залиха → лична залиха',storageEn:'Central stock → pet inventory',description:'Облека за колекцијата на избрано милениче.',descriptionEn:'Clothing for the selected pet’s collection.'},
+ {id:'care-kit',name:'Пакет за благосостојба',nameEn:'Wellness kit',kind:'care',category:'care',cost:45,image:4,storage:'Централна залиха → лична залиха',storageEn:'Central stock → pet inventory',description:'Залиха за понатамошни виртуелни грижи.',descriptionEn:'Supplies for future in-game care.'},
+ {id:'habitat-crystal',name:'Кристал за живеалиште',nameEn:'Habitat crystal',kind:'habitat',category:'other',cost:70,image:5,storage:'Централна залиха → лична залиха',storageEn:'Central stock → pet inventory',description:'Декоративен елемент за идните домови на милениците.',descriptionEn:'A decorative item for future pet homes.'}
 ]);
 const STORE_CATEGORIES=new Set(['food','clothing','toys','garden','care','other']);
 function storeItems(s){ensure(s);const custom=E.ensureLongplay(s).customStoreCatalog.filter(x=>x&&typeof x==='object');return [...BASE_STORE,...custom.filter(x=>!BASE_STORE.some(b=>b.id===x.id))];}
@@ -308,7 +308,7 @@ function registerStoreItem(s,d){
  const id=String(d.id||'').trim(),name=String(d.name||'').trim(),category=String(d.category||'other'),cost=Number(d.cost),image=Number(d.image);
  if(!/^[a-z0-9][a-z0-9_-]{1,48}$/i.test(id)||name.length<2||name.length>64||!STORE_CATEGORIES.has(category)||!Number.isSafeInteger(cost)||cost<1||cost>1000000||!Number.isInteger(image)||image<0||image>5)return fail('Провери ID, име, категорија, цена и слика на производот.');
  if(storeItems(s).some(x=>x.id===id))return fail('Веќе постои производ со ова ID.');
- const item={id,name,kind:category,category,cost,image,storage:String(d.storage||'Централна залиха').slice(0,80),description:String(d.description||'').slice(0,180)};
+ const item={id,name,nameEn:String(d.nameEn||name).slice(0,64),kind:category,category,cost,image,storage:String(d.storage||'Централна залиха').slice(0,80),storageEn:String(d.storageEn||d.storage||'Central stock').slice(0,80),description:String(d.description||'').slice(0,180),descriptionEn:String(d.descriptionEn||d.description||'').slice(0,180)};
  if(category==='food'){const recipeId=String(d.recipeId||''),portions=Number(d.portions||1);if(!(E.foodRecipes||[]).some(x=>x.id===recipeId)||!Number.isInteger(portions)||portions<1||portions>1000)return fail('Храната мора да се врзе со постоечки рецепт и валиден број порции.');item.recipeId=recipeId;item.portions=portions;}
  E.ensureLongplay(s).customStoreCatalog.push(item);return ok(item.name+' е додаден во каталогот.');
 }
