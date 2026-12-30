@@ -1,6 +1,11 @@
 name: Trialum Living World 1.5.6 v47 phone QA
 
 on:
+  push:
+    branches:
+      - production/1.5.6-v47
+    paths:
+      - .github/workflows/production-v47-prodqa.yml
   workflow_dispatch:
 
 permissions:
