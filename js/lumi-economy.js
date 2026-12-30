@@ -88,6 +88,10 @@ function dailyCare(s,p,day){
     (pet,formula)=>E.feedCompatible(E.SPECIES[pet.species],formula,pet));
   }
  }
+ const habitat=s.habitats.find(h=>h.id===p.habitatId),quality=habitat?E.envScore(habitat):60;
+ p.health=Math.max(20,Math.min(100,Number.isFinite(p.health)?p.health:100));
+ if(p.satiety<20||p.energy<20||p.clean<25||quality<35)p.health=Math.max(20,p.health-.8);else p.health=Math.min(100,p.health+.25);
+ p.illness=p.health<55?'fatigue':null;
  // Offline simulation is intentionally slower and protective. Needs never hit zero.
  const rate=Math.max(.04,Math.min(.3,Number(l.automation.offlineRate)||.25));
  p.satiety=Math.max(12,Math.min(100,(Number(p.satiety)||0)-rate));
@@ -217,6 +221,35 @@ function mergeHabitats(s,ids){
  writeLedger(s,{type:'habitat-merge',habitatId:newId,parents:ids,amount:cost});
  return ok('Живеалиштата се споија во '+merged.name+' · ниво '+newLevel+'. Милениците и флората се префрлени.');
 }
+const MEDICINES=Object.freeze([
+ {id:'recovery-tonic',name:'Виртуален тоник за закрепнување',cost:35,health:35,clean:0},
+ {id:'habitat-care',name:'Пакет за грижа за живеалиште',cost:25,health:10,clean:30},
+ {id:'wellness-kit',name:'Пакет за општа благосостојба',cost:60,health:55,clean:15}
+]);
+function clinicVisit(s,petId){
+ ensure(s);const p=s.pets.find(x=>x.id===petId);if(!p)return fail('Избери милениче.');
+ const cost=20;if(!spendPet(s,p,cost,'Посета на виртуелна амбуланта'))return fail('Потребни се 20 Луми за преглед.');
+ p.health=Math.min(100,(Number(p.health)||100)+25);p.illness=p.health<55?'fatigue':null;
+ writeLedger(s,{type:'clinic-visit',petId,amount:cost});
+ return ok('Виртуелниот доктор го прегледа миленичето. Здравје: '+Math.round(p.health)+'%.');
+}
+function pharmacyBuy(s,petId,medicineId){
+ ensure(s);const p=s.pets.find(x=>x.id===petId),medicine=MEDICINES.find(x=>x.id===medicineId);
+ if(!p||!medicine)return fail('Избери милениче и валиден препарат.');
+ if(!spendPet(s,p,medicine.cost,'Аптека: '+medicine.name))return fail('Потребни се '+medicine.cost+' Луми.');
+ p.medicineInventory=p.medicineInventory&&typeof p.medicineInventory==='object'?p.medicineInventory:{};
+ p.medicineInventory[medicine.id]=(p.medicineInventory[medicine.id]||0)+1;
+ writeLedger(s,{type:'medicine-bought',petId,medicineId,amount:medicine.cost});
+ return ok(medicine.name+' е ставен во личната аптека на миленичето.');
+}
+function pharmacyUse(s,petId,medicineId){
+ ensure(s);const p=s.pets.find(x=>x.id===petId),medicine=MEDICINES.find(x=>x.id===medicineId);
+ if(!p||!medicine||(p.medicineInventory?.[medicineId]||0)<1)return fail('Нема таков препарат во личната аптека.');
+ p.medicineInventory[medicineId]--;p.health=Math.min(100,(Number(p.health)||100)+medicine.health);
+ p.clean=Math.min(100,(Number(p.clean)||0)+medicine.clean);p.illness=p.health<55?'fatigue':null;
+ writeLedger(s,{type:'medicine-used',petId,medicineId,amount:0});
+ return ok('Применета е виртуелна грижа. Здравје: '+Math.round(p.health)+'%.');
+}
 function purchaseDayPass(s,days){
  const cost={1:100,7:500,30:1000}[Number(days)];
  if(!cost)return fail('Избери +1, +7 или +30 дена.');
@@ -229,6 +262,10 @@ E.ensureLumiEconomy=ensure;
 E.transferPetLumi=transfer;
 E.longplayUseCredits=(s,value,reason)=>{ensure(s);const l=E.ensureLongplay(s),n=cap(value,1,10000000);if(l.credits<n)return fail('Потребни се '+n+' Луми.');l.credits-=n;l.ledger.push({day:s.lastDay,value:-n,reason:String(reason||'Трошење').slice(0,80),type:'spent'});return ok('Потрошени се '+n+' Луми.');};
 E.purchaseDayPass= purchaseDayPass;
+E.petClinicVisit=clinicVisit;
+E.petPharmacyBuy=pharmacyBuy;
+E.petPharmacyUse=pharmacyUse;
+E.petMedicines=MEDICINES;
 E.mergeHabitats=mergeHabitats;
 E.longplayTransform=(s,ids,target)=>mergeParents(s,ids,target);
 E.advance=advance;
