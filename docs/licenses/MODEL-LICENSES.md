@@ -1,4 +1,4 @@
-# Optional on-device model licenses — Trialum v41 / 1.2
+# Optional on-device model licenses — Trialum 1.5.6 v47
 
 The models below are **not bundled in the APK**. They are offered as optional, user-initiated downloads. Each entry is pinned in `ModelRuntime.kt` by immutable Hugging Face revision, exact file size and SHA-256.
 
