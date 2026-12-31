@@ -204,6 +204,10 @@ async function run(){
  assert(d.querySelector('[data-do="habCare"]'),'habitat care buttons missing');
  assert(d.querySelector('[data-do="startBuild"]'),'habitat construction missing');
  assert(d.querySelector('[data-do="longHabUpgrade"]'),'habitat upgrades missing');
+ const habitatAction=d.querySelector('[data-do="habCare"]:not([disabled])'),habitatActions=world.habitats[0].dayActions;
+ assert(habitatAction,'Habitat care action should be enabled with the fixture resources');habitatAction.click();
+ assert(world.habitats[0].dayActions<habitatActions,'Habitat care click did not spend a habitat action');
+ console.log('✓ Habitat care action');
  check('more','Повеќе можности');
  check('dna','ДНК');
  assert(d.querySelector('[data-do="transformDNA"]'),'DNA evolution missing');
@@ -277,6 +281,17 @@ async function run(){
  const reserveAfter=w.TrialumWarehouseInventory.petView(world,E.foodRecipes,fixturePet.id).find(r=>r.id===compatibleFood.id).petReserve;
  assert.equal(reserveAfter,1,'Manual feed should consume exactly one personal portion');
  console.log('✓ Selected pet, all manual care actions, water, personal food reserve and open-menu persistence');
+ const secondCreated=E.createPet(world,0);assert(secondCreated.ok,'Second pet fixture creation failed: '+secondCreated.message);
+ const secondPet=E.currentPet(world);secondPet.name='UI selection fixture';
+ d.querySelector('[data-tab="pets"]').click();
+ const firstOption=d.querySelector('[data-do="selectPet"][data-id="'+fixturePet.id+'"]');
+ assert(firstOption,'First pet picker option missing');firstOption.click();
+ assert.equal(world.selectedPet,fixturePet.id,'Pet picker did not select the clicked first pet');
+ const secondOption=d.querySelector('[data-do="selectPet"][data-id="'+secondPet.id+'"]');
+ assert(secondOption,'Second pet picker option missing');secondOption.click();
+ assert.equal(world.selectedPet,secondPet.id,'Pet picker did not select the clicked second pet');
+ d.querySelector('[data-do="selectPet"][data-id="'+fixturePet.id+'"]').click();
+ console.log('✓ Pet picker switches between both pets');
  check('research','Истражувања');
  const study=d.querySelector('[data-do="study"]'),studyActions=world.labActions,knowledgeBefore=world.research.knowledge;
  assert(study&&!study.disabled,'Research study action should be enabled');study.click();
