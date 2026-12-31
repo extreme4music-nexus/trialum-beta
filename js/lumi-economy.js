@@ -338,6 +338,8 @@ function registerStoreItem(s,d){
 function storePurchase(s,itemId,quantity=1,petId=null){
  ensure(s);const item=storeItems(s).find(x=>x.id===itemId),qty=Number(quantity);if(!item)return fail('Непознат производ.');if(!Number.isInteger(qty)||qty<1||qty>99)return fail('Количината мора да биде од 1 до 99.');
  const amount=item.cost*qty;if(!Number.isSafeInteger(amount))return fail('Вкупната цена е невалидна.');
+ const recipe=item.category==='food'?(E.foodRecipes||[]).find(x=>x.id===item.recipeId):null;
+ if(item.category==='food'&&!recipe)return fail('Рецептот за оваа храна повеќе не постои.');
  const l=E.ensureLongplay(s),scope=item.accountScope||(['food','toys','clothing','care'].includes(item.category)?'pet':'central'),p=petId?s.pets.find(x=>x.id===petId):null;
  if(scope==='pet'&&!p)return fail('Избери милениче за личната нарачка.');
  if(scope==='pet'&&p.lumiAccount.balance<amount)return fail('На личната сметка на '+p.name+' му недостигаат '+(amount-p.lumiAccount.balance)+' Луми.');
@@ -345,8 +347,7 @@ function storePurchase(s,itemId,quantity=1,petId=null){
  const paid=scope==='pet'?(spendPet(s,p,amount,'Супермаркет: '+item.name+' ×'+qty)?ok('Платено од личната сметка на '+p.name+'.'):fail('Нема доволно Луми на личната сметка.')):E.longplayUseCredits(s,amount,'Супермаркет: '+item.name+' ×'+qty);if(!paid.ok)return paid;
  let location='central',portions=0;
  if(item.category==='food'){
-  const recipe=(E.foodRecipes||[]).find(x=>x.id===item.recipeId);portions=(Number(item.portions)||1)*qty;
-  if(!recipe){E.longplayCredits(s,amount,'Враќање на невалидна нарачка');return fail('Рецептот за оваа храна повеќе не постои.');}
+  portions=(Number(item.portions)||1)*qty;
   s.foodFactory=s.foodFactory&&typeof s.foodFactory==='object'?s.foodFactory:{stock:{}};s.foodFactory.stock=s.foodFactory.stock&&typeof s.foodFactory.stock==='object'?s.foodFactory.stock:{};
   s.foodFactory.stock[item.recipeId]=cap(s.foodFactory.stock[item.recipeId],0,100000000)+portions;root.TrialumWarehouseInventory?.reconcileOne?.(s,item.recipeId,true);location=item.recipeId==='lumen'?'food-warehouse:cold':'food-warehouse:rack';
  }else l.inventory[item.id]=cap(l.inventory[item.id],0,100000000)+qty;
