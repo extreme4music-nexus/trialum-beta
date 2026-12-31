@@ -37,3 +37,31 @@ test('v47 English Friends profile screen contains no untranslated Macedonian UI'
  assert.doesNotMatch(text,/[\u0400-\u04ff]{2,}/,'English Friends UI must not contain Macedonian text');
  dom.window.close();
 });
+
+test('English Age Signals status gives a useful Play ownership reason',async()=>{
+ const dom=new JSDOM('<!doctype html><body></body>',{
+  url:'https://appassets.androidplatform.net',runScripts:'outside-only'
+ });
+ const w=dom.window;
+ w.TrialumI18n={language:()=> 'en',t:value=>value};
+ w.TrialumLegal={socialAccepted:()=>true};
+ w.TrialumAndroid={socialApiUrl:()=> 'https://friends.example',socialCredential:()=> '',
+  ageSignalsAdultEligible:()=>false,socialForegroundActive:()=>true};
+ w.fetch=async()=>{throw Error('age-unavailable flow must stay local')};
+ w.eval(fs.readFileSync(require.resolve('../js/social.js'),'utf8'));
+ await w.TrialumSocial.init();
+ w.TrialumSocial.setAgeSignal({status:'unavailable',adultEligible:false,errorCode:-9});
+ const host=w.document.createElement('div');
+ host.innerHTML=w.TrialumSocial.render();
+ assert.match(host.textContent,/Status: This app install is not recognized as Google Play-owned/);
+ assert.match(host.textContent,/install it from a Play test track or use a Play Console license tester account/i);
+ assert.doesNotMatch(host.textContent,/[\\u0400-\\u04ff]{2,}/);
+ dom.window.close();
+});
+
+test('English locale contains translations for all built-in pet species names',()=>{
+ const locale=JSON.parse(fs.readFileSync(require.resolve('../locales/en.json'),'utf8'));
+ for(const name of ['Лумира','Кристел','Нубела','Флорикс']){
+  assert.ok(locale.words?.[name],`missing English pet species name: ${name}`);
+ }
+});
