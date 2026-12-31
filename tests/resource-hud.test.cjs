@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 
 function loadHud(){
  const created=[];
+ global.TrialumBillingCatalog={list(){return[{id:'demo-pack'}]}};
  global.TrialumEngine={
   PHASE_REQ:[],PHASES:[],
   ensureLongplay(s){s.longplay ||= {credits:321,earned:400,ledger:[]};},
