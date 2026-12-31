@@ -9,7 +9,7 @@ const socialAccessAllowed=()=>state.ageAllowed===true&&native()?.ageSignalsAdult
 const safe=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const CODE=/^[A-Za-z0-9_-]{43}$/;
 const PROFILE_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const state={enabled:false,online:false,ready:false,busy:false,recoveryEnabled:false,identity:null,friends:[],code:'',pending:'',preview:null,nearbyStatus:'',error:'',expiresAt:'',server:'',ageAllowed:false,ageStatus:'unchecked',socialConsented:false,integrityStatus:'unchecked',eligibilityStatus:'unchecked',foreground:true};
+const state={enabled:false,online:false,ready:false,busy:false,recoveryEnabled:false,identity:null,friends:[],code:'',pending:'',preview:null,nearbyStatus:'',error:'',expiresAt:'',server:'',ageAllowed:false,ageStatus:'unchecked',ageErrorCode:null,socialConsented:false,integrityStatus:'unchecked',eligibilityStatus:'unchecked',foreground:true};
 let credential='',changed=()=>{},pendingRecovery=null,eligibilityToken='',eligibilityExpiresAt=0,eligibilityPromise=null,eligibilityGeneration=0,integrityRequestId=0,eligibilityRenewTimer=null;
 const integrityWaiters=new Map();
 const emit=()=>changed();
@@ -305,8 +305,9 @@ function setAgeSignal(result){
   if(!state.socialConsented){state.ageAllowed=false;state.ageStatus='social_consent_required';state.online=false;state.ready=false;emit();return;}
   const eligible=result?.status==='adult_signal'&&result?.adultEligible===true&&native()?.ageSignalsAdultEligible?.()===true;
   state.ageAllowed=eligible;state.ageStatus=eligible?'adult_signal':String(result?.status||'unavailable');
+  state.ageErrorCode=Number.isInteger(Number(result?.errorCode))?Number(result.errorCode):null;
   if(!eligible){state.online=false;state.ready=false;state.identity=null;state.friends=[];root.TrialumMessages?.deactivate?.();root.TrialumShared?.deactivate?.();root.TrialumPeer?.clear?.();native()?.nearbyStop?.();state.error='Социјалните функции остануваат заклучени: не е споделен сигнал за возрастна група 18+.';emit();return;}
-  state.error='';emit();return init();
+  state.ageErrorCode=null;state.error='';emit();return init();
 }
 function setForeground(active){
   const wasForeground=state.foreground;
@@ -418,6 +419,33 @@ function nearbyEvent(event){
   }
   emit();
 }
+function ageStatusText(english){
+  const code=Number(state.ageErrorCode);
+  const errorMessages={
+    '-1':english?'Play Age Signals API unavailable. Update Google Play.':'Play Age Signals API не е достапен. Ажурирај го Google Play.',
+    '-2':english?'Google Play Store is missing or disabled.':'Google Play Store недостасува или е исклучен.',
+    '-3':english?'No network connection. Check your connection and retry.':'Нема мрежна врска. Провери ја врската и пробај повторно.',
+    '-4':english?'Google Play Services is missing or out of date.':'Google Play Services недостасува или е застарен.',
+    '-5':english?'Google Play could not connect to the Age Signals service. Retry shortly.':'Google Play не можеше да се поврзе со Age Signals. Пробај повторно.',
+    '-6':english?'Update the Google Play Store app.':'Ажурирај ја апликацијата Google Play Store.',
+    '-7':english?'Update Google Play Services.':'Ажурирај го Google Play Services.',
+    '-8':english?'Temporary device error. Retry once.':'Привремена грешка на уредот. Пробај уште еднаш.',
+    '-9':english?'This app install is not recognized as Google Play-owned. Install it from a Play test track or use a Play Console license tester account.':'Оваа инсталација не е препознаена како инсталирана преку Google Play. Инсталирај од Play тест-канал или користи Google-акаунт додаден како License Tester.',
+    '-10':english?'This build uses an outdated Age Signals SDK. Update the app.':'Овој билд користи застарен Age Signals SDK. Ажурирај ја апликацијата.',
+    '-11':english?'Age Signals does not support this device type.':'Age Signals не го поддржува овој вид уред.',
+    '-100':english?'Google Play returned an internal Age Signals error. Retry later.':'Google Play врати внатрешна Age Signals грешка. Пробај подоцна.'
+  };
+  if(state.ageStatus==='adult_signal')return english?'Google Play reports an age range of 18 or older':'Google Play пријавува возрастна група 18+';
+  if(state.ageStatus==='checking')return english?'Checking…':'Се проверува…';
+  if(state.ageStatus==='not_shared')return english?'Google Play did not share an age signal':'Google Play не сподели возрасен сигнал';
+  if(state.ageStatus==='verification_required')return english?'Complete the age step in Google Play and try again':'Заврши ја проверката за возраст во Google Play и пробај повторно';
+  if(state.ageStatus==='restricted')return english?'Google Play did not confirm an eligible 18+ age range':'Google Play не потврди дозволена возрастна група 18+';
+  if(state.ageStatus==='unavailable'){
+    const detail=errorMessages[String(code)]||(english?'Age Signals unavailable. Check Google Play and retry.':'Age Signals не е достапен. Провери го Google Play и пробај повторно.');
+    return detail;
+  }
+  return english?'Age signal not checked':'Возрасниот сигнал не е проверен';
+}
 function render(){
   const english=root.TrialumI18n?.language?.()==='en';
   const tx=(mk,en)=>english?en:mk;
@@ -435,7 +463,7 @@ function render(){
   if(!socialAccessAllowed()){
     html+='<div class="card"><h3>🔒 '+tx('Социјалните функции се заклучени','Social features are locked')+'</h3><p class="desc">'+tx('За онлајн социјални функции Google Play мора да сподели возрастна група 18+. Изворот може да е самопријавена возраст; тоа не е независна проверка на идентитет. Не бараме датум на раѓање, Google е-пошта или документ. Детски управуван, помлад, одбиен или непознат профил останува офлајн. Ако сигналот не е достапен, основната игра продолжува офлајн.','For online social features, Google Play must share an age range of 18+. The signal may be based on self-reported age and is not an independent identity check. We do not request a date of birth, Google email or identity document. Child-managed, underage, declined or unknown profiles remain offline. If the signal is unavailable, the core game remains available offline.')+'</p>'+
       '<button class="primary" data-do="socialAgeCheck"'+(state.ageStatus==='checking'?' disabled':'')+'>🛡️ '+tx('Провери возраст со Google Play','Check age with Google Play')+'</button>'+
-      '<p class="small subtle">'+tx('Статус:','Status:')+' '+safe(state.ageStatus==='checking'?tx('Се проверува…','Checking…'):state.ageStatus==='adult_signal'?tx('Google Play пријавува возраст 18+','Google Play reports an age of 18 or older'):tx('Возрастниот сигнал не е достапен','Age signal is unavailable'))+'</p>'+
+      '<p class="small subtle">'+tx('Статус:','Status:')+' '+safe(ageStatusText(english))+'</p>'+
       (credential?'<p class="small">'+tx('Постоен социјален профил е сочуван, но не се поврзува додека проверката не дозволи пристап.','Your existing social profile is preserved but will not connect until the check allows access.')+'</p>':'')+'</div>';
     if(state.error)html+='<div class="notice social-warning" role="status">'+safe(root.TrialumI18n?.t?.(state.error)||state.error)+'</div>';
     html+='<div class="btn-line"><button data-do="socialConsentDisable">'+tx('Исклучи социјални услуги на овој уред','Turn off social services on this device')+'</button></div>';
