@@ -3,13 +3,15 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
+const englishLocale=JSON.parse(fs.readFileSync(require.resolve('../locales/en.json'),'utf8'));
+const translate=value=>englishLocale.words?.[value]||value;
 
 test('v47 English Friends profile screen contains no untranslated Macedonian UI',async()=>{
  const dom=new JSDOM('<!doctype html><body></body>',{
   url:'https://appassets.androidplatform.net',runScripts:'outside-only'
  });
  const w=dom.window;
- w.TrialumI18n={language:()=> 'en',t:value=>value};
+ w.TrialumI18n={language:()=> 'en',t:translate};
  w.TrialumLegal={socialAccepted:()=>true};
  w.TrialumAndroid={socialApiUrl:()=> 'https://friends.example',socialCredential:()=> 'A'.repeat(43),
   ageSignalsAdultEligible:()=>true,socialForegroundActive:()=>true,
