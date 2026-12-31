@@ -1,4 +1,4 @@
-/* TRIALUM 1.4 v44 UI: every feature clearly explains its unlock criteria. */
+/* Trialum Living World 1.5.6 v47 UI. */
 (function(root){
 'use strict';
 const E=root.TrialumEngine,previous=root.TrialumExpansion;
@@ -296,7 +296,7 @@ function more(){
  ['📖','Дневник','diary','Целата хронологија'],
  ['🔔','Известувања','notifications','Потребите на милениците'],
  ['⚙️','Поставки','settings','Звук, бекап, дебаг'],
- ['ℹ️',en?'About & Help':'За играта','about',en?'Help, beta and privacy':'Помош, бета и приватност']
+ ['ℹ️',en?'About & Help':'За играта','about',en?'Game guide, privacy and licenses':'Водич, приватност и лиценци']
  ];
  return '<div class="tab-main"><h2>☰ Повеќе можности</h2><p class="desc">Брзо најди го вистинскиот дел од играта. Заклучените функции ги објаснуваат условите.</p>'+
  '<div class="more-grid">'+items.map(([ico,name,id,note])=>'<button class="more-item" data-tab="'+id+'"><span class="more-icon">'+ico+'</span>'+
