@@ -49,6 +49,7 @@ jobs:
           for file in js/*.js; do node --check "$file"; done
           echo 'The legacy lumi-economy.test.cjs is excluded because it exhausts the runner heap; focused care and economy assertions remain in the UI and subsystem suites below.'
           node --test --test-concurrency=1 tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs tests/resource-hud.test.cjs tests/lumi-language.test.cjs
+          npm install --no-save --package-lock=false jsdom@26.1.0
           node tests/ui.test.cjs
           node --test tests/v47-dna-evolution-hud.test.cjs
           node --test tests/lw-d-food-supply-chain.test.cjs
