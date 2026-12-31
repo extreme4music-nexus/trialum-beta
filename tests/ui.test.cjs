@@ -188,7 +188,7 @@ async function run(){
  const touchAt=(type,y)=>{
   const event=new w.Event(type,{bubbles:true});
   Object.defineProperty(event,'touches',{value:type==='touchend'?[]:[{clientY:y}]});
-  w.dispatchEvent(event);
+  d.documentElement.dispatchEvent(event);
  };
  scrollAt(210);assert(!scene.classList.contains('scene-compact'),'Browser scroll adjustment alone must not collapse scene');
  touchAt('touchstart',410);touchAt('touchmove',340);
