@@ -210,8 +210,14 @@ async function run(){
  check('playgames','Google Play Games');
  assert(d.getElementById('tabContent').textContent.includes('Android'),'Browser-only Play Games must be safely disabled');
  console.log('✓ Google Play Games offline fallback UI');
+ fixturePet.evolution.level=20;fixturePet.evolution.lastDay=world.lastDay;world.research.level=4;
  check('playground','Игротека');
  assert(scene.hidden,'Local playground must not show the sticky home aquarium');
+ const sendPet=d.querySelector('[data-do="pgSend"]');assert(sendPet&&!sendPet.disabled,'Eligible pet needs a working send-to-playground action');
+ sendPet.click();assert.equal(w.TrialumPresence.get(world,fixturePet.id).kind,w.TrialumPresence.LOCAL,'UI send did not place the pet in the local playground');
+ const returnPet=d.querySelector('[data-do="pgReturn"]');assert(returnPet&&!returnPet.disabled,'A pet in the local playground needs a return action');
+ returnPet.click();assert(w.TrialumPresence.atHome(world,fixturePet.id),'UI return did not bring the pet home');
+ console.log('✓ Local playground send and return actions');
  check('shared','Пред да ги вклучиш Пријатели и социјалните услуги');
  assert(d.querySelector('#socialConsentCheck'),'Social consent must be explicit before entering shared services');
  assert(d.querySelector('#socialConsentEnable')?.disabled,'Social services must remain disabled until the consent box is checked');
@@ -272,6 +278,11 @@ async function run(){
  assert.equal(reserveAfter,1,'Manual feed should consume exactly one personal portion');
  console.log('✓ Selected pet, all manual care actions, water, personal food reserve and open-menu persistence');
  check('research','Истражувања');
+ const study=d.querySelector('[data-do="study"]'),studyActions=world.labActions,knowledgeBefore=world.research.knowledge;
+ assert(study&&!study.disabled,'Research study action should be enabled');study.click();
+ assert(world.labActions<studyActions,'Research click did not consume a lab action');
+ assert(world.research.knowledge>knowledgeBefore,'Research click did not add knowledge');
+ console.log('✓ Research action updates knowledge and action count');
  assert(w.TrialumMedia?.open,'Media picker module missing');
  assert(w.TrialumMedia.open(world),'Media chooser failed to open');
  assert(d.querySelectorAll('[data-mediaformat]').length===3,'PNG / GIF / video choices missing');
