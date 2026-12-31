@@ -1,7 +1,7 @@
 /* TRIALUM 1.4 v44: working navigation, debug days and resource HUD */
 (()=>{'use strict';
 const E=TrialumEngine,S=TrialumStorage,A=TrialumAudio,W=TrialumWorld,P=globalThis.TrialumPeer,X=globalThis.TrialumExpansion,G=globalThis.TrialumPlayGames,M=globalThis.TrialumMind,O=globalThis.TrialumOnboarding,Theme=globalThis.TrialumTheme,Social=globalThis.TrialumSocial,PG=globalThis.TrialumPlayground,Shared=globalThis.TrialumShared,Messages=globalThis.TrialumMessages,Presence=globalThis.TrialumPresence,TopUp=globalThis.TrialumActionTopUp,DayPassUI=globalThis.TrialumDayPassUI,ResourceHUD=globalThis.TrialumResourceHUD,GuideUI=globalThis.TrialumGuideUI,el=id=>document.getElementById(id);
-let s=null,tab='lab',renderedTab=null,toastTimer,saveTimer,alertsSeen=new Set(),saving=false,restoring=false,restoreRecoveryBlocked=false,peerOutgoing='',peerIncoming='',peerMode='internet';
+let s=null,tab='lab',renderedTab=null,toastTimer,saveTimer,alertsSeen=new Set(),saving=false,restoring=false,restoreRecoveryBlocked=false,peerOutgoing='',peerIncoming='',peerMode='internet',pendingPetDetails=[];
 // Scroll-intent state belongs to the home scene only, not other screens.
 let compact=false,scrollIntent=0,gesturePixels=0,lastFingerY=null;
  let lastBackupFeedback=null,lastAutoRescueAt=0,rescueWarningShown=false;
@@ -188,28 +188,35 @@ function friendsTab(){const guest=P?.remote(),connected=P?.connected(),ps=s.frie
 function detailSnapshot(container){
  if(!container)return[];
  const counts=new Map(),open=[];
- for(const item of container.querySelectorAll('details')){
+ for(const [position,item] of [...container.querySelectorAll('details')].entries()){
   const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\s+/g,' ').trim();
-  if(!label)continue;
+  const key=item.dataset.detailsKey||'';
+  if(!label&&!key)continue;
   const index=counts.get(label)||0;counts.set(label,index+1);
-  if(item.open)open.push({label,index});
+  if(item.open)open.push({key,label,index,position});
  }
  return open;
 }
 function restoreDetails(container,snapshot){
  if(!container||!snapshot?.length)return;
- const counts=new Map(),lookup=new Map();
- for(const item of container.querySelectorAll('details')){
+ const details=[...container.querySelectorAll('details')],counts=new Map(),lookup=new Map();
+ for(const item of details){
   const label=(item.querySelector(':scope > summary')?.textContent||'').replace(/\s+/g,' ').trim();
   if(!label)continue;
   const index=counts.get(label)||0;counts.set(label,index+1);lookup.set(label+'\\u0000'+index,item);
  }
- for(const item of snapshot){const match=lookup.get(item.label+'\\u0000'+item.index);if(match)match.open=true;}
+ for(const state of snapshot){
+  let match=state.key?details.find(item=>item.dataset.detailsKey===state.key):null;
+  if(!match&&state.label)match=lookup.get(state.label+'\\u0000'+state.index);
+  if(!match)match=details[state.position];
+  if(match)match.open=true;
+ }
 }
 function renderTab(){
  if(!s)return;
  const tabContent=el('tabContent');
  const openDetails=renderedTab===tab?detailSnapshot(tabContent):[];
+ const openPetDetails=tab==='pets'?pendingPetDetails:[];pendingPetDetails=[];
  // Care UI has only one owner: the Pets screen. Move it out before repainting.
  const panel=el('selectedPanel'),aside=document.querySelector('aside.right-col');
  if(panel&&aside&&panel.parentElement!==aside)aside.appendChild(panel);
@@ -235,7 +242,7 @@ function renderTab(){
  if(tab==='shared')globalThis.TrialumSharedScene?.mount?.();
  TopUp?.decorate?.(el('tabContent'),s);
 }
-function render(){if(!s)return;Presence?.ensure(s);E.ensureResearch(s);W.setState(s);
+function render(){if(!s)return;pendingPetDetails=tab==='pets'?detailSnapshot(el('selectedPanel')):[];Presence?.ensure(s);E.ensureResearch(s);W.setState(s);
  el('dayPill').textContent='📅 Ден '+s.lastDay;if(el('modePill'))el('modePill').textContent='🕰 Долгорочна еволуција';
   const xp=s.pets.reduce((sum,p)=>sum+(Number(p.evolution?.earned)||0),0);if(el('hudXP'))el('hudXP').textContent=nf(xp);if(el('hudTokens'))el('hudTokens').textContent=nf(s.longplay?.credits);if(el('hudMolecules'))el('hudMolecules').textContent=nf(s.compounds);if(el('hudBiomass'))el('hudBiomass').textContent=nf(s.biomass);if(el('hudInsight'))el('hudInsight').textContent=nf(s.insight);if(el('nextDay'))el('nextDay').hidden=true;el('cellsStat').textContent=nf(s.cells);el('molsStat').textContent=nf(s.compounds);el('insightStat').textContent=nf(s.insight);el('biomassStat').textContent=nf(s.biomass);el('phaseFill').style.width=((s.stage+1)/E.PHASES.length*100)+'%';el('phaseCaption').textContent=`Фаза ${s.stage+1}/8 · ${E.PHASES[s.stage]}`;el('sceneStage').textContent=E.PHASES[s.stage].toUpperCase();
  const current=E.currentHabitat(s);el('sceneBottom').textContent=current?`Биосвет ${E.envScore(current)}% квалитет · ${E.occupancy(s,current.id)}/${current.capacity} капацитет`:`Од неживи елементи кон ${E.PHASES[Math.min(7,s.stage+1)].toLowerCase()}`;
