@@ -268,6 +268,18 @@ function draw(ctx,p,at,t,selected,progress,action=null){
   ctx.bezierCurveTo(-78,-87,-6,-102,69,-73);
   ctx.bezierCurveTo(123,-47,122,29,73,78);
   ctx.bezierCurveTo(-12,113,-91,94,-107,-10);
+ }else if(form.body==='low'||form.body==='long'){
+  ctx.moveTo(-108,15);ctx.bezierCurveTo(-104,-42,-58,-82,8,-77);
+  ctx.bezierCurveTo(44,-91,92,-53,105,-20);ctx.bezierCurveTo(133,8,102,75,57,78);
+  ctx.bezierCurveTo(4,104,-68,80,-108,15);
+ }else if(form.body==='domed'||form.body==='angular'){
+  ctx.moveTo(-96,22);ctx.lineTo(-78,-43);ctx.lineTo(-25,-91);ctx.lineTo(42,-95);
+  ctx.lineTo(91,-49);ctx.lineTo(109,18);ctx.lineTo(75,78);ctx.lineTo(8,105);
+  ctx.lineTo(-61,84);ctx.closePath();
+ }else if(form.body==='tall'||form.body==='teardrop'){
+  ctx.moveTo(-69,32);ctx.bezierCurveTo(-90,-15,-61,-89,0,-112);
+  ctx.bezierCurveTo(65,-91,91,-22,73,35);ctx.bezierCurveTo(62,91,31,112,0,112);
+  ctx.bezierCurveTo(-39,106,-60,76,-69,32);
  }else{
   ctx.moveTo(-103,0);
   ctx.bezierCurveTo(-105,-63,-52,-108,2,-110);
