@@ -30,6 +30,8 @@ jobs:
       TRIALUM_SOCIAL_API_URL: ${{ vars.TRIALUM_SOCIAL_API_URL }}
       TRIALUM_FIREBASE_API_KEY: ${{ vars.TRIALUM_FIREBASE_API_KEY }}
       TRIALUM_FIREBASE_APP_ID: ${{ vars.TRIALUM_FIREBASE_APP_ID }}
+      TRIALUM_FIREBASE_APP_ID_SIGNQA: ${{ vars.TRIALUM_FIREBASE_APP_ID_SIGNQA }}
+      TRIALUM_FIREBASE_APP_ID_SIGNDEBUG: ${{ vars.TRIALUM_FIREBASE_APP_ID_SIGNDEBUG }}
       TRIALUM_FIREBASE_PROJECT_ID: ${{ vars.TRIALUM_FIREBASE_PROJECT_ID }}
       TRIALUM_FIREBASE_SENDER_ID: ${{ vars.TRIALUM_FIREBASE_SENDER_ID }}
       TRIALUM_PGS_PROJECT_ID: ${{ vars.TRIALUM_PGS_PROJECT_ID }}
@@ -60,6 +62,8 @@ jobs:
           [[ "$TRIALUM_PGS_PROJECT_ID" =~ ^[0-9]{6,25}$ ]]
           : "${TRIALUM_FIREBASE_API_KEY:?Missing Firebase client API key repository variable}"
           : "${TRIALUM_FIREBASE_APP_ID:?Missing release Firebase Android app ID repository variable}"
+          : "${TRIALUM_FIREBASE_APP_ID_SIGNQA:?Missing SignQA Firebase Android app ID repository variable}"
+          : "${TRIALUM_FIREBASE_APP_ID_SIGNDEBUG:?Missing SignDebug Firebase Android app ID repository variable}"
           : "${TRIALUM_FIREBASE_PROJECT_ID:?Missing Firebase project ID repository variable}"
           : "${TRIALUM_FIREBASE_SENDER_ID:?Missing Firebase sender ID repository variable}"
       - name: Install Android SDK 36
@@ -79,6 +83,8 @@ jobs:
             "-PtrialumSocialApiUrl=$TRIALUM_SOCIAL_API_URL"
             "-PtrialumFirebaseApiKey=$TRIALUM_FIREBASE_API_KEY"
             "-PtrialumFirebaseAppId=$TRIALUM_FIREBASE_APP_ID"
+            "-PtrialumFirebaseAppIdSignqa=$TRIALUM_FIREBASE_APP_ID_SIGNQA"
+            "-PtrialumFirebaseAppIdSigndebug=$TRIALUM_FIREBASE_APP_ID_SIGNDEBUG"
             "-PtrialumFirebaseProjectId=$TRIALUM_FIREBASE_PROJECT_ID"
             "-PtrialumFirebaseSenderId=$TRIALUM_FIREBASE_SENDER_ID"
             "-PtrialumPgsProjectId=$TRIALUM_PGS_PROJECT_ID"
