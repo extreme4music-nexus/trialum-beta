@@ -108,6 +108,7 @@ jobs:
             echo "source_commit=$(git rev-parse HEAD)"
             echo "social_api=HTTPS endpoint supplied by the existing Trialum repository variable"
             echo "play_games=enabled with the configured Play Games project ID"
+            echo "play_integrity=enabled with the configured Google project number; server eligibility is required for social APIs"
             echo "signing=UNSIGNED; owner must sign locally using the same release certificate as v45/v46"
             echo "install=only install after verifying that the signing certificate matches the current Play-installed app"
           } > candidates/BUILD-INFO.txt
