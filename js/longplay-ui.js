@@ -108,10 +108,10 @@ function dna(s){
  const lineage=[...E.longplayLineages.filter(x=>x.id>=4),...E.longplayFaunaList(s).map(x=>({id:x.speciesIndex,description:'Истражена уникатна фауна, наследство на еден организам.'}))].map(x=>{
  const g=E.longplayRequirements(s,x.id),need=x.id<7?2:x.id<9?3:4;
  const parents=s.pets.filter(q=>q.species===x.source&&E.evolutionProgress(q).level>=x.sourceLevel);
- const cost=E.lumiMutationCost?.(x.id)||0,ready=g.ok&&parents.length>=need&&s.longplay.credits>=cost;
+ const cost=E.lumiMutationCost?.(x.id)||0,walletTotal=parents.reduce((sum,q)=>sum+(Number(q.lumiAccount?.balance)||0),0),ready=g.ok&&parents.length>=need&&walletTotal>=cost;
  const choices=parents.length?'<fieldset><legend>Избери '+need+' или повеќе развиени родители</legend>'+parents.map(q=>
  '<label class="settingrow"><input type="checkbox" data-mutation-parent="'+esc(q.id)+'" data-mutation-species="'+x.id+'"> '+esc(q.name)+' · ниво '+E.evolutionProgress(q).level+' · мемории '+(q.cognitiveMemory?.eventLedger?.length||0)+'</label>').join('')+'</fieldset>':'<p class="small subtle">Нема доволно развиени миленици во оваа линија. Потребни се '+need+'.</p>';
- return '<div class="card '+(ready?'':'locked-card')+'"><h3>🧬 '+esc(E.SPECIES[x.id].name)+'</h3><p>'+esc(x.description)+'</p><p>Цена на мутација: '+cost+' Луми од централната ризница.</p>'+crit(g.items)+choices+
+ return '<div class="card '+(ready?'':'locked-card')+'"><h3>🧬 '+esc(E.SPECIES[x.id].name)+'</h3><p>'+esc(x.description)+'</p><p>Цена на мутација: '+cost+' Луми од збирната лична сметка на избраните родители · достапно кај сите соодветни родители: '+walletTotal+'.</p>'+crit(g.items)+choices+
  b('🧬 Спои родители и мутирај','transformDNA','data-species="'+x.id+'"',!ready)+'</div>';
  }).join('');
  return base+'<div class="tab-main"><h3>🧬 Еволутивни линии и наследство</h3><p class="desc">Избери два или повеќе развиени родители. Новото милениче ги наследува сметките и достапните мемории. Секоја меморија ја задржува ознаката за миленичето од кое потекнува, заедно со целата претходна лоза.</p><div class="cards">'+lineage+'</div></div>';
@@ -128,6 +128,9 @@ function pets(s){
  return '<div class="tab-main"><h2>🐾 Миленици · независна еволуција</h2><p class="desc">Секое милениче има меморија, лоза, лична сметка и сопствен план за грижа.</p><div class="pet-list">'+(list||'<p>Прво одгледај ќелија и изгради живеалиште.</p>')+'</div>'+
  (p?'<section class="card pet-economy"><h3>✨ Лична сметка · '+esc(p.name)+'</h3><p><b>'+fmt(wallet.balance)+' Луми</b> · заработено '+fmt(wallet.earned)+' · централна ризница '+fmt(s.longplay.credits)+'</p>'+
  b('↗ Префрли ги Лумите во централната ризница','petLumiTransfer','',wallet.balance<1)+
+ b('↙ Префрли 50 од центарот кај миленичето','centralLumiTransfer','data-amount="50"',s.longplay.credits<50)+
+ b('↙ Префрли 100 од центарот кај миленичето','centralLumiTransfer','data-amount="100"',s.longplay.credits<100)+
+ b('↙ Префрли 250 од центарот кај миленичето','centralLumiTransfer','data-amount="250"',s.longplay.credits<250)+
  '<h3>🥣 Храна и вода</h3><p>Наситеност '+Math.round(p.satiety||0)+'% · хидратација '+Math.round(p.hydration??100)+'% · резерви '+(care.personalReserve||3)+' порции и '+(care.waterReserve||3)+' дози вода.</p>'+
  b(care.allowShared===false?'Вклучи заедничка залиха':'Исклучи заедничка залиха','careSharedToggle')+
  b(care.autoGenerate===false?'Вклучи нитно снабдување':'Исклучи нитно снабдување','careAutoToggle')+b(s.longplay.automation?.waterEnabled===false?'Вклучи автоматска вода':'Исклучи автоматска вода','careWaterToggle')+
@@ -402,6 +405,7 @@ root.TrialumExpansion={
  case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;
  case 'mergeHabitats':{const ids=[...document.querySelectorAll('[data-habitat-merge]:checked')].map(x=>x.value);result=E.mergeHabitats(s,ids);break;}
  case 'petLumiTransfer':{const p=E.currentPet(s);result=p?E.transferPetLumi(s,p.id,p.lumiAccount?.balance||0):{ok:false,message:'Избери милениче.'};break;}
+ case 'centralLumiTransfer':{const p=E.currentPet(s);result=p?E.transferCentralLumiToPet(s,p.id,Number(b.dataset.amount)):{ok:false,message:'Избери милениче.'};break;}
  case 'careSharedToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.allowShared=p.carePlan.allowShared===false;result={ok:true,message:'Поставките за заедничка храна се зачувани.'};}break;}
  case 'careWaterToggle':{const l=E.ensureLongplay(s);l.automation=l.automation||{};l.automation.waterEnabled=l.automation.waterEnabled===false;result={ok:true,message:'Глобалната автоматизација на вода е зачувана.'};break;}
  case 'careAutoToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.autoGenerate=p.carePlan.autoGenerate===false;result={ok:true,message:'Поставките за автоматско снабдување се зачувани.'};}break;}
