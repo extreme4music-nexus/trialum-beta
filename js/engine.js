@@ -127,7 +127,7 @@ function createPet(s,speciesIndex){if(s.stage<6)return fail('Прво отклу
  const sp=SPECIES[speciesIndex];if(!sp)return fail('Непознат вид.');if(s.biomass<22||s.compounds<8)return fail('Потребни се 22 биомаса и 8 органски единици.');
  const minLoad=sp.weight;if(occupancy(s,h.id)+minLoad>h.capacity)return fail('Нема простор во живеалиштето. Изгради ново или префрли миленик.');
  s.biomass-=22;s.compounds-=8;const number=s.pets.length+1;
- const p={id:id(s,'pet'),species:speciesIndex,name:sp.name+' '+number,nameIsCustom:false,habitatId:h.id,hue:(sp.hue+Math.round((rng(s)-.5)*36)+360)%360,seed:Math.floor(rng(s)*100000),eyes:sp.eyes,shape:sp.shape,birthDay:s.lastDay,ageDays:0,growth:2,satiety:80,hydration:100,joy:70,energy:78,clean:86,bond:10,actionsLeft:PET_ACTIONS,mood:'Љубопитно',language:['у-ру','квип','лим','проо','буру'][Math.floor(rng(s)*5)]};
+ const p={id:id(s,'pet'),species:speciesIndex,name:sp.name+' '+number,nameIsCustom:false,habitatId:h.id,hue:(sp.hue+Math.round((rng(s)-.5)*36)+360)%360,seed:Math.floor(rng(s)*100000),eyes:sp.eyes,shape:sp.shape,birthDay:s.lastDay,ageDays:0,growth:2,satiety:80,hydration:100,waterStock:3,joy:70,energy:78,clean:86,bond:10,actionsLeft:PET_ACTIONS,mood:'Љубопитно',language:['у-ру','квип','лим','проо','буру'][Math.floor(rng(s)*5)]};
  globalThis.TrialumCognitiveMemory?.record(p,'birth',{day:s.lastDay,location:h.id});
  s.pets.push(p);s.selectedPet=p.id;log(s,`🐾 Создаден нов непостоечки вид: ${p.name}, во ${h.name}.`,'milestone');return ok('Се појави '+p.name+'! Допрете го во аквариумот.');}
 function selectPet(s,id){const p=s.pets.find(x=>x.id===id);if(!p)return fail('Нема таков миленик.');s.selectedPet=id;s.activeHabitat=p.habitatId;return ok('Избрано: '+p.name)}
