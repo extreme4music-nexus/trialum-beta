@@ -208,7 +208,7 @@ function settings(s){
  '<h3>🔒 '+(en?'Future Lumi packs (not available)':'Идни пакети Луми (сè уште недостапни)')+'</h3>'+
  '<p class="small subtle">'+(en?'Planned packages only. No payment service or Lumi grant is active. Prices may vary by country in Google Play. Purchases require an adult age signal and server verification.':'Само планирани пакети. Нема активна наплата ниту доделување Луми. Пакетите бараат потврден 18+ сигнал, Google Play Billing и серверска потврда.')+'</p>'+
  '<div class="future-credit-packs">'+(root.TrialumBillingCatalog?.list?.()||[]).map(item=>
- '<div class="card future-credit-pack"><b>💠 '+fmt(item.lumi)+' '+(en?'Lumi':'Луми')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in beta':'Недостапно во бета')+'</button></div>').join('')+'</div>'+
+ '<div class="card future-credit-pack"><b>💠 '+fmt(item.lumi)+' '+(en?'Lumi':'Луми')+'</b><strong>'+esc(item.displayPrice)+'</strong><button disabled aria-disabled="true" type="button">'+(en?'Unavailable in this version':'Недостапно во оваа верзија')+'</button></div>').join('')+'</div>'+
  '<p class="small subtle">'+(en?'All Lumi currently used in the game are earned through gameplay.':'Сите Луми што сега се користат во играта се заработуваат преку играње.')+'</p></div>'+
  '<div class="settings-group lumi-wallet"><h3>✨ Луми · валута на Trialum</h3><p>Централна ризница: <b>'+fmt(s.longplay.credits)+' Луми</b> · заработани во играта: '+fmt(s.longplay.earned)+'. Луми се виртуелни, не се криптовалута и не се откупуваат за пари.</p>'+
  '<div class="btn-line">'+b('⏩ +1 ден · 100 Луми','lumiDayPass','data-days="1"',s.longplay.credits<100)+b('⏩ +7 дена · 500 Луми','lumiDayPass','data-days="7"',s.longplay.credits<500)+b('⏩ +30 дена · 1.000 Луми','lumiDayPass','data-days="30"',s.longplay.credits<1000)+'</div>'+
@@ -337,7 +337,7 @@ root.TrialumExpansion={
     if(modelState==='generating'){ctx.toast('Малиот LLM веќе создава одговор. Почекај пред разговор со следното милениче.');return;}
     if(modelState!=='installed'){ctx.toast('Прво преземи или доврши го локалниот мини модел.');return;}
    if(!prompt){ctx.toast('Enter a message.');return;}
-  if(!root.TrialumPetChat?.validEnglish?.(prompt)){ctx.toast('English-only chat in Trialum 1.4 v44. Direct translation is planned for a later version.');return;}
+  if(!root.TrialumPetChat?.validEnglish?.(prompt)){ctx.toast('English-only chat in Trialum 1.5.6 v47. Direct translation is planned for a later version.');return;}
    if(root.TrialumLocalChat?.busy?.()){ctx.toast('Локалниот AI веќе размислува. Пробај по одговорот.');return;}
    let context;
    try{
