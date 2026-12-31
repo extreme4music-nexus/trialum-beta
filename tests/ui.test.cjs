@@ -34,7 +34,7 @@ function create(){
  world.logs.push({kind:'milestone',day:10,text:'Создадена пробна клетка'});
  E.ensureLongplay(world);
  const created=E.createPet(world,0);assert(created.ok,'UI fixture pet creation failed: '+created.message);
- const fixturePet=E.currentPet(world);fixturePet.actionsLeft=8;fixturePet.hydration=35;fixturePet.satiety=35;fixturePet.joy=30;fixturePet.clean=30;fixturePet.energy=30;fixturePet.bond=20;
+ const fixturePet=E.currentPet(world);assert.equal(fixturePet.waterStock,3,'New pet must receive the configured starter water reserve');fixturePet.actionsLeft=8;fixturePet.hydration=35;fixturePet.satiety=35;fixturePet.joy=30;fixturePet.clean=30;fixturePet.energy=30;fixturePet.bond=20;
  const compatibleFood=E.foodRecipes.find(f=>E.feedCompatible(E.SPECIES[fixturePet.species],f,fixturePet));
  assert(compatibleFood,'UI fixture has no compatible food');
  world.foodFactory.stock[compatibleFood.id]=3;
