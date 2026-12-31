@@ -1,4 +1,4 @@
-/* TRIALUM v44 — context-aware bilingual offline guide UX. */
+/* Trialum 1.5.6 v47 — context-aware bilingual offline guide. */
 (function(root){
 'use strict';
 const G=root.TrialumPlayerGuide,E=root.TrialumEngine;
