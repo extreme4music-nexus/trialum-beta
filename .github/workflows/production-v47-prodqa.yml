@@ -9,6 +9,7 @@ on:
       - js/app.js
       - js/food-home-ui.js
       - js/expansion-ui.js
+      - js/resource-hud-ui.js
       - tests/ui.test.cjs
       - tests/v47-dna-evolution-hud.test.cjs
       - tests/lw-d-food-supply-chain.test.cjs
@@ -45,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           for file in js/*.js; do node --check "$file"; done
-          node --test tests/lumi-economy.test.cjs tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs tests/resource-hud.test.cjs tests/lumi-language.test.cjs
+          node --test --test-concurrency=1 tests/lumi-economy.test.cjs tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs tests/resource-hud.test.cjs tests/lumi-language.test.cjs
           node tests/ui.test.cjs
           node --test tests/v47-dna-evolution-hud.test.cjs
           node --test tests/lw-d-food-supply-chain.test.cjs
