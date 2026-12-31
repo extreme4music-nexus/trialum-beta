@@ -84,14 +84,14 @@ async function ensureServerEligibility(force=false){
     let challenge;
     try{
       const r=await fetch(endpoint+'challenge',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'social_enable',consentVersion:'trialum-social-v46',packageName:'com.trialum.ziivaiskra',versionCode:46}),
+        body:JSON.stringify({action:'social_enable',consentVersion:'trialum-social-v47',packageName:'com.trialum.ziivaiskra',versionCode:47}),
         signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
       challenge=await r.json().catch(()=>({}));
       if(!r.ok)throw Error(challenge.error||'server_eligibility_unavailable');
     }finally{clearTimeout(timeout);}
     if(generation!==eligibilityGeneration||!state.foreground)throw Error('eligibility_stale');
     if(typeof challenge?.challengeId!=='string'||typeof challenge?.nonce!=='string'||
-       typeof challenge?.requestHash!=='string'||challenge.consentVersion!=='trialum-social-v46')throw Error('server_eligibility_invalid');
+       typeof challenge?.requestHash!=='string'||challenge.consentVersion!=='trialum-social-v47')throw Error('server_eligibility_invalid');
     const nativeBridge=native();
     if(typeof nativeBridge?.requestSocialIntegrity!=='function')throw Error('integrity_unavailable');
     const requestId=++integrityRequestId;
@@ -109,7 +109,7 @@ async function ensureServerEligibility(force=false){
     const verifyController=new AbortController(),verifyTimeout=setTimeout(()=>verifyController.abort(),12000);
     try{
       const r=await fetch(endpoint+'verify',{method:'POST',headers:{'Content-Type':'application/json',...(credential?{Authorization:'Bearer '+credential}:{})},
-        body:JSON.stringify({challengeId:challenge.challengeId,nonce:challenge.nonce,integrityToken:integrity.token,consentVersion:'trialum-social-v46'}),
+        body:JSON.stringify({challengeId:challenge.challengeId,nonce:challenge.nonce,integrityToken:integrity.token,consentVersion:'trialum-social-v47'}),
         signal:verifyController.signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
       const result=await r.json().catch(()=>({}));
       if(!r.ok)throw Error(result.error||'server_eligibility_unavailable');
