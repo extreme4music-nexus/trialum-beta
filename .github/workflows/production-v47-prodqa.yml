@@ -7,6 +7,9 @@ on:
     paths:
       - .github/workflows/production-v47-prodqa.yml
       - js/app.js
+      - js/engine.js
+      - js/lumi-economy.js
+      - js/longplay-ui.js
       - js/food-home-ui.js
       - js/expansion-ui.js
       - js/resource-hud-ui.js
