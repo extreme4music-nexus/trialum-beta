@@ -57,7 +57,7 @@ test('server eligibility is acquired only after consent and does not create a pr
  globalThis.TrialumAndroid={betaTesterToolsEnabled:()=>true,ageSignalsAdultEligible:()=>true,
    socialApiUrl:()=> 'https://friends.example',socialCredential:()=> '',
    socialForegroundActive:()=>true,requestSocialIntegrity:(id)=>{queueMicrotask(()=>globalThis.TrialumSocialIntegrityEvent({requestId:id,status:'ok',token:'integrity-token'}));return true;}};
- globalThis.TrialumSocialIntegrityEvent=event=>globalThis.TrialumSocial.setIntegrityResult(event);
+ globalThis.TrialumSocialIntegrityEvent=event=>globalThis.TrialumSocialEligibilityController.onIntegrityResult(event);
  globalThis.fetch=async url=>{calls++;const u=String(url);let body={};
    if(u.endsWith('/challenge'))body={challengeId:'challenge-1',nonce:'nonce-1',requestHash:'hash-1',consentVersion:'trialum-social-v47'};
    else if(u.endsWith('/verify'))body={eligible:true,eligibilityToken:'Y'.repeat(43),expiresAt:new Date(Date.now()+3600000).toISOString()};
