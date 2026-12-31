@@ -3,7 +3,7 @@ name: Trialum v47 internal beta AAB
 on:
   push:
     branches:
-      - feature/v47-social-safety-13plus-20261123
+      - production/1.5.6-v47
   workflow_dispatch:
 
 permissions:
@@ -92,7 +92,7 @@ jobs:
             "-PtrialumFirebaseSenderId=$TRIALUM_FIREBASE_SENDER_ID"
           )
           [[ -n "$TRIALUM_PGS_PROJECT_ID" ]] && args+=("-PtrialumPgsProjectId=$TRIALUM_PGS_PROJECT_ID")
-          [[ -n "$TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER" ]] && args+=("-PtrialumIntegrityCloudProjectNumber=$TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER")
+          args+=("-PtrialumIntegrityCloudProjectNumber=${TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER:-$TRIALUM_PGS_PROJECT_ID}")
           [[ -n "$TRIALUM_PGS_ACH_FIRST_PET" ]] && args+=("-PtrialumPgsAchievement_first_pet=$TRIALUM_PGS_ACH_FIRST_PET")
           [[ -n "$TRIALUM_PGS_ACH_FIRST_PLANT" ]] && args+=("-PtrialumPgsAchievement_first_plant=$TRIALUM_PGS_ACH_FIRST_PLANT")
           [[ -n "$TRIALUM_PGS_ACH_LEARNED" ]] && args+=("-PtrialumPgsAchievement_learned=$TRIALUM_PGS_ACH_LEARNED")
@@ -113,27 +113,29 @@ jobs:
           MAPPING=android-template/app/build/outputs/mapping/internalBeta/mapping.txt
           test -s "$APK" && test -s "$AAB" && test -s "$MAPPING"
           BADGING=$("$AAPT" dump badging "$APK")
-          printf '%s\n' "$BADGING" | grep -Fq "package: name='com.trialum.ziivaiskra' versionCode='47' versionName='1.5 v47'"
+          printf '%s\n' "$BADGING" | grep -Fq "package: name='com.trialum.ziivaiskra' versionCode='47' versionName='1.5.6'"
           printf '%s\n' "$BADGING" | grep -Fq "uses-feature-not-required: name='android.hardware.microphone'"
           mkdir -p candidates
-          cp "$AAB" candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.aab
-          cp "$APK" candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.apk
+          cp "$AAB" candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.aab
+          cp "$APK" candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk
           cp "$MAPPING" candidates/mapping.txt
           sha256sum candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.aab candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.apk candidates/mapping.txt > candidates/SHA256SUMS.txt
           {
             echo "package=com.trialum.ziivaiskra"
             echo "version_code=47"
-            echo "version_name=1.5 v47"
+            echo "version_name=1.5.6"
             echo "source_commit=$(git rev-parse HEAD)"
             echo "microphone_hardware=optional"
             echo "aab_signing=UNSIGNED; owner must sign locally with the existing Play upload key"
             echo "apk_signing=UNSIGNED; owner must sign locally with the existing release key"
+            echo "play_integrity=enabled; cloud project number uses the configured Integrity number or existing numeric Play Games project number"
+            echo "age_signals=active; Age Signals is requested on-device and never sent to the Trialum server"
             echo "secrets=none embedded; existing public client IDs and HTTPS endpoint are supplied through repository variables"
           } > candidates/BUILD-INFO.txt
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Trialum-1.5-v47-internalBeta-unsigned-AAB-and-mapping
+          name: Trialum-1.5.6-v47-internalBeta-unsigned-AAB-and-mapping
           path: candidates/
           if-no-files-found: error
           retention-days: 14
