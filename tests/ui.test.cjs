@@ -298,7 +298,7 @@ async function run(){
 
  // Regression: Android backup picker callback must apply a valid world, and
  // a canceled restore or malformed file must never replace the current world.
- check('settings','Бета-тестерски центар');
+ check('settings','Јазик / Language');
  assert(d.getElementById('backupFeedback'),'Backup & Restore feedback slot missing');
  assert(d.getElementById('tabContent').textContent.includes('Бекап и враќање'),'Macedonian Backup & Restore label missing');
  const imported=JSON.parse(JSON.stringify(world));
