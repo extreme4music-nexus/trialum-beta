@@ -130,7 +130,7 @@ function generations(s,target){
 }
 function nextGenome(s,index){const k=FAMILIES[index];if(!k)return err('Непозната генетска линија.');return generations(s,index);}
 function transform(s,sourceId,target){
- const req=FAMILIES[target];if(!req||target<4)return err('Овој вид се создава низ основната лабораторија, не преку ДНК.');
+ const req=FAMILIES[target];if(!req||target<1)return err('Избери валиден следен вид за DNA спојување.');
  const p=s.pets.find(x=>x.id===sourceId);if(!p)return err('Прво избери миленик.');
  if(p.species!==req.source)return err('Потребно е развиено милениче од видот '+E.SPECIES[req.source].name+'.');
  const g=generations(s,target);if(!g.ok)return err('🔒 '+g.items.filter(x=>!x.ok).map(x=>x.label+' ('+x.value+')').join('; '));
