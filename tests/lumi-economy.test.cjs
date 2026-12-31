@@ -146,3 +146,20 @@ test('corrupt food catalog entry does not debit either wallet',()=>{
  assert.equal(s.longplay.credits,beforeCentral);
  assert.equal(s.pets[0].lumiAccount.balance,beforePet);
 });
+
+test('manual drinking reduces thirst and charges only the selected pet when water must be generated',()=>{
+ const s=makeWorld(),p=s.pets[0];p.hydration=30;p.waterStock=0;p.lumiAccount.balance=10;s.sharedWaterStock=0;
+ const r=E.petDrink(s,p.id);
+ assert.equal(r.ok,true);assert.equal(p.hydration,75);assert.equal(p.waterStock,0);
+ assert.equal(p.lumiAccount.balance,8);assert.equal(p.actionsLeft,3);assert.equal(s.longplay.credits,900);
+});
+test('manual drinking uses stored water without charging Lumi and rejects a full pet',()=>{
+ const s=makeWorld(),p=s.pets[0];p.hydration=60;p.waterStock=1;p.lumiAccount.balance=10;
+ assert.equal(E.petDrink(s,p.id).ok,true);assert.equal(p.hydration,100);assert.equal(p.waterStock,0);
+ assert.equal(p.lumiAccount.balance,10);assert.equal(p.actionsLeft,3);
+ const before=JSON.stringify(s);assert.equal(E.petDrink(s,p.id).ok,false);assert.equal(JSON.stringify(s),before);
+});
+test('manual drinking cannot borrow central Lumi when personal wallet is short',()=>{
+ const s=makeWorld(),p=s.pets[0];p.hydration=30;p.waterStock=0;p.lumiAccount.balance=1;s.sharedWaterStock=0;s.longplay.credits=900;
+ const before=JSON.stringify(s);assert.equal(E.petDrink(s,p.id).ok,false);assert.equal(JSON.stringify(s),before);
+});
