@@ -55,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           for file in js/*.js; do node --check "$file"; done
-          node --test tests/social-ui.test.cjs
+          node --test tests/social-ui.test.cjs tests/play-games.test.cjs
           npm install --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
           node --test tests/v47-english-friends-render.test.cjs
 
@@ -119,7 +119,7 @@ jobs:
           cp "$AAB" candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.aab
           cp "$APK" candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk
           cp "$MAPPING" candidates/mapping.txt
-          sha256sum candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.aab candidates/Trialum-1.5-v47-internalBeta-UNSIGNED.apk candidates/mapping.txt > candidates/SHA256SUMS.txt
+          sha256sum candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.aab candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk candidates/mapping.txt > candidates/SHA256SUMS.txt
           {
             echo "package=com.trialum.ziivaiskra"
             echo "version_code=47"
