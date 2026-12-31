@@ -17,6 +17,7 @@ on:
       - tests/v47-dna-evolution-hud.test.cjs
       - tests/resource-hud.test.cjs
       - tests/lw-d-food-supply-chain.test.cjs
+      - tests/lumi-economy.test.cjs
       - tests/lw-d-l3-9-original-plant-engine.test.cjs
       - tests/playground.test.cjs
   workflow_dispatch:
@@ -50,7 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           for file in js/*.js; do node --check "$file"; done
-          echo 'The legacy lumi-economy.test.cjs is excluded because it exhausts the runner heap; focused care and economy assertions remain in the UI and subsystem suites below.'
+          echo 'The full legacy lumi-economy suite exceeds the runner heap; run the focused economy regression cases below.'
+          node --test --test-name-pattern='automatic care|pet earnings split|central and pet wallet transfers|pet-scoped purchase|same-biome habitat merge|clinic and pharmacy|supermarket purchases|store items move|manual drinking|pet picker|manual feed' tests/lumi-economy.test.cjs
           node --test --test-concurrency=1 tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs tests/resource-hud.test.cjs tests/lumi-language.test.cjs
           npm install --no-save --package-lock=false jsdom@26.1.0
           node tests/ui.test.cjs
