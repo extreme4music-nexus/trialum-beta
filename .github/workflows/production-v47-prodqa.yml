@@ -6,6 +6,12 @@ on:
       - production/1.5.6-v47
     paths:
       - .github/workflows/production-v47-prodqa.yml
+      - js/app.js
+      - js/food-home-ui.js
+      - tests/ui.test.cjs
+      - tests/lw-d-food-supply-chain.test.cjs
+      - tests/lw-d-l3-9-original-plant-engine.test.cjs
+      - tests/playground.test.cjs
   workflow_dispatch:
 
 permissions:
@@ -38,6 +44,10 @@ jobs:
           set -euo pipefail
           for file in js/*.js; do node --check "$file"; done
           node --test tests/lumi-economy.test.cjs tests/v44-locked-billing.test.cjs tests/social-ui.test.cjs tests/resource-hud.test.cjs tests/lumi-language.test.cjs
+          node tests/ui.test.cjs
+          node --test tests/lw-d-food-supply-chain.test.cjs
+          node --test tests/lw-d-l3-9-original-plant-engine.test.cjs
+          node --test tests/playground.test.cjs
 
       - name: Install Android SDK 36
         run: |
