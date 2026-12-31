@@ -48,23 +48,31 @@ test('age signal is required even when an existing social credential is stored',
  }finally{globalThis.TrialumAndroid=oldNative;globalThis.fetch=oldFetch;}
 });
 
-test('social server is not contacted until the separate local opt-in is accepted',async()=>{
+test('server eligibility is acquired only after consent and does not create a profile',async()=>{
  const oldNative=globalThis.TrialumAndroid,oldLegal=globalThis.TrialumLegal,oldFetch=globalThis.fetch;
+ const oldIntegrity=globalThis.TrialumSocialIntegrityEvent;
  const oldStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),values=new Map();let calls=0;
  Object.defineProperty(globalThis,'localStorage',{configurable:true,writable:true,value:{getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)}});
  globalThis.TrialumLegal={socialAccepted:()=>values.get('trialum.social.consent.v39')==='accepted',grantSocialConsent:()=>{values.set('trialum.social.consent.v39','accepted');return true;},revokeSocialConsent:()=>{values.delete('trialum.social.consent.v39');return true;}};
- globalThis.TrialumAndroid={betaTesterToolsEnabled:()=>true,qaSocialAgeBypass:()=>false,ageSignalsAdultEligible:()=>true,
-   socialApiUrl:()=> 'https://friends.example',socialCredential:()=> ''};
- globalThis.fetch=async()=>{calls++;return{ok:true,status:200,json:async()=>({ready:true})};};
+ globalThis.TrialumAndroid={betaTesterToolsEnabled:()=>true,ageSignalsAdultEligible:()=>true,
+   socialApiUrl:()=> 'https://friends.example',socialCredential:()=> '',
+   socialForegroundActive:()=>true,requestSocialIntegrity:(id)=>{queueMicrotask(()=>globalThis.TrialumSocialIntegrityEvent({requestId:id,status:'ok',token:'integrity-token'}));return true;}};
+ globalThis.TrialumSocialIntegrityEvent=event=>globalThis.TrialumSocial.setIntegrityResult(event);
+ globalThis.fetch=async url=>{calls++;const u=String(url);let body={};
+   if(u.endsWith('/challenge'))body={challengeId:'challenge-1',nonce:'nonce-1',requestHash:'hash-1',consentVersion:'trialum-social-v47'};
+   else if(u.endsWith('/verify'))body={eligible:true,eligibilityToken:'Y'.repeat(43),expiresAt:new Date(Date.now()+3600000).toISOString()};
+   else body={ready:true,accountRecoveryEnabled:true,recoveryVersion:1};
+   return{ok:true,status:200,json:async()=>body};
+ };
  try{
   await globalThis.TrialumSocial.init();
   assert.equal(calls,0,'no social request before opt-in');
   assert.equal(globalThis.TrialumSocial.isSocialAllowed(),false);
   assert.equal(await globalThis.TrialumSocial.setSocialConsent(true),true);
-  assert.equal(calls,0,'an accepted choice alone does not create a profile or trigger network');
+  assert.ok(calls>=3,'consent enables the challenge, Integrity verification and status check');
   assert.equal(globalThis.TrialumSocial.isSocialAllowed(),true);
-  assert.equal(globalThis.TrialumSocial.isSocialProfileActive(),false,'messages/shared-play still need a profile');
+  assert.equal(globalThis.TrialumSocial.isSocialProfileActive(),false,'a lease alone does not create a profile');
   await globalThis.TrialumSocial.setSocialConsent(false);
   assert.equal(globalThis.TrialumSocial.isSocialAllowed(),false);
- }finally{globalThis.TrialumAndroid=oldNative;globalThis.TrialumLegal=oldLegal;globalThis.fetch=oldFetch;if(oldStorage)Object.defineProperty(globalThis,'localStorage',oldStorage);else delete globalThis.localStorage;}
+ }finally{globalThis.TrialumAndroid=oldNative;globalThis.TrialumLegal=oldLegal;globalThis.fetch=oldFetch;globalThis.TrialumSocialIntegrityEvent=oldIntegrity;if(oldStorage)Object.defineProperty(globalThis,'localStorage',oldStorage);else delete globalThis.localStorage;}
 });
