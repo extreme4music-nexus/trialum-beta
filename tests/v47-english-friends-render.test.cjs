@@ -57,7 +57,7 @@ test('English Age Signals status gives a useful Play ownership reason',async()=>
  host.innerHTML=w.TrialumSocial.render();
  assert.match(host.textContent,/Status: This app install is not recognized as Google Play-owned/);
  assert.match(host.textContent,/install it from a Play test track or use a Play Console license tester account/i);
- assert.doesNotMatch(host.textContent,/[\\u0400-\\u04ff]{2,}/);
+ assert.doesNotMatch(host.textContent,/[\u0400-\u04ff]{2,}/);
  dom.window.close();
 });
 
