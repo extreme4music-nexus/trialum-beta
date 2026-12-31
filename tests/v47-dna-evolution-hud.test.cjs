@@ -8,7 +8,8 @@ const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 test('DNA laboratory exposes lineage gate, eligible parent selection and engine action',()=>{
  const ui=read('js/expansion-ui.js');
  assert.match(ui,/E\.longplayRequirements\(s,target\)/);
- assert.match(ui,/data-dna-parent/);\n assert.match(ui,/target>0&&E\\.longplayRequirements/);
+ assert.match(ui,/data-dna-parent/);
+ assert.match(ui,/target>0&&E\.longplayRequirements/);
  assert.match(ui,/case 'dnaEvolve'/);
  assert.match(ui,/E\.longplayTransform\(s,ids,Number\(b\.dataset\.target\)\)/);
 });
@@ -28,7 +29,9 @@ test('DNA hue slider updates its swatch live',()=>{
  const ui=read('js/expansion-ui.js'),css=read('assets/style.css');
  assert.match(ui,/data-dna-hue-preview/);
  assert.match(ui,/addEventListener\('input'/);
- assert.match(ui,/dnaHuePreview/);\n assert.match(ui,/dnaCreaturePreview/);\n assert.match(ui,/art\\.draw\\(ctx,pet/);
+ assert.match(ui,/dnaHuePreview/);
+ assert.match(ui,/dnaCreaturePreview/);
+ assert.match(ui,/art\.draw\(ctx,pet/);
  assert.match(css,/\.dna-hue-preview/);
 });
 
