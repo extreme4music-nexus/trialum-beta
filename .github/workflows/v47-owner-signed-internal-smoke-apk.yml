@@ -8,8 +8,10 @@ on:
       - .github/workflows/v47-owner-signed-internal-smoke-apk.yml
       - android-template/app/build.gradle.kts
       - android-template/app/src/main/java/com/trialum/ziivaiskra/TrialumPlayGames.kt
+      - android-template/app/src/main/java/com/trialum/ziivaiskra/TrialumAgeSignals.kt
       - android-template/app/src/main/java/com/trialum/ziivaiskra/MainActivity.kt
       - js/social.js
+      - locales/en.json
       - js/play-games.js
       - tests/social-ui.test.cjs
       - tests/play-games.test.cjs
