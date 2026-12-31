@@ -1,7 +1,7 @@
 /* V44 local cognitive foundation. No model or network dependency. */
 (function(root){
 'use strict';
-const VERSION=2, kinds=new Set(['birth','feed','play','wash','rest','talk','transfer','evolution','encounter']);
+const VERSION=2, kinds=new Set(['birth','feed','drink','play','wash','rest','talk','transfer','evolution','encounter']);
 const dict=()=>Object.create(null);
 const eventCache=new WeakMap();
 function emptyMemory(p){
