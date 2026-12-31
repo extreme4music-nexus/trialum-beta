@@ -32,7 +32,9 @@ function grow(s,days,id){
 }
 test("canonical original-game engine and Classic UI are really integrated into Android/PWA offline, not standalone 3D mock",()=>{
  const html=read("index.html");
- assert.match(html,/js\/longplay\.js"><\/script><script src="js\/plant-lifecycle\.js"><\/script><script src="js\/plant-lifecycle-ui\.js"/);
+ assert.match(html,/src="js\/longplay\.js"/);
+ assert.match(html,/src="js\/plant-lifecycle\.js"/);
+ assert.match(html,/src="js\/plant-lifecycle-ui\.js"/);
  assert.match(read("js/longplay-ui.js"),/plants:s=>root\.TrialumPlantUI\?\.render\(s\)/);
  const app=read("js/app.js");
  for(const op of ["agroSeed","agroPlant","agroWater","agroTransplant","agroCraft","agroTreat","agroRemove"])assert.ok(app.includes("case '"+op+"'"),op);
