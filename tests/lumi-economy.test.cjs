@@ -163,3 +163,14 @@ test('manual drinking cannot borrow central Lumi when personal wallet is short',
  const s=makeWorld(),p=s.pets[0];p.hydration=30;p.waterStock=0;p.lumiAccount.balance=1;s.sharedWaterStock=0;s.longplay.credits=900;
  E.ensureLumiEconomy(s);const before=JSON.stringify(s);assert.equal(E.petDrink(s,p.id).ok,false);assert.equal(JSON.stringify(s),before);
 });
+
+test('pet picker selects the clicked pet and its habitat',()=>{
+ const s=makeWorld(),p=s.pets[1];p.habitatId='hab-b';s.habitats.push({id:'hab-b',biome:'crystal',capacity:20,flora:[]});
+ const r=E.selectPet(s,p.id);
+ assert.equal(r.ok,true);assert.equal(s.selectedPet,p.id);assert.equal(s.activeHabitat,'hab-b');
+});
+test('manual feed, wash, play, rest and talk actions remain available',()=>{
+ const s=makeWorld(),p=s.pets[0];p.actionsLeft=5;
+ for(const action of ['feed','wash','play','rest','talk'])assert.equal(E.petCare(s,p.id,action).ok,true,action);
+ assert.equal(p.actionsLeft,0);
+});
