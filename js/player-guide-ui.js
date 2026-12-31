@@ -48,7 +48,7 @@ function open(s,activeScreen,ctx){
   if(e.target.closest('[data-guide-full]')){
    dialog.innerHTML='<div class="guide-full">'+
     '<header class="action-refill-head"><h2>'+t('Complete Player Guide','Целосен водич')+'</h2><button data-guide-close>×</button></header>'+
-    '<iframe title="Offline Trialum Player Guide" src="assets/player-guide-v44-'+lang()+'.html"></iframe>'+
+    '<iframe title="Offline Trialum Player Guide" src="assets/player-guide-v47-'+lang()+'.html"></iframe>'+
     '<button data-guide-back>'+t('Back to interactive help','Назад кон интерактивна помош')+'</button></div>';
    return;
   }
