@@ -32,6 +32,7 @@ function loadHud(){
 
 test('Lumi HUD has current currency name and opens through fallback when dialog API fails',()=>{
  const {api,created}=loadHud(),world={longplay:{credits:321,earned:400,ledger:[]}};
+ world.pets=[{name:'Testling',lumiAccount:{balance:73}}];
  const details=api.describe(world,'credits');
  assert.equal(details.title,'Earned Lumi');
  assert.equal(api.open(world,'credits'),true);
@@ -39,6 +40,8 @@ test('Lumi HUD has current currency name and opens through fallback when dialog 
  assert.equal(created[0].attributes.open,'');
  assert.equal(created[0].style.position,'fixed');
  assert.match(created[0].innerHTML,/Lumi packs/);
+ assert.match(created[0].innerHTML,/personal account/);
+ assert.match(created[0].innerHTML,/73/);
  api.close();
  assert.equal(created[0].removed,true);
 });
