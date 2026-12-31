@@ -39,7 +39,7 @@ function describe(s,key){
     ...s.pets.map(p=>String(p.name||t('Pet','Миленик'))+' · '+t('personal account','лична сметка')+': '+fmt(p.lumiAccount?.balance||0)),
     t('Recent Lumi movements','Последни движења')+': '+
      (Array.isArray(l.ledger)?l.ledger.slice(-3).reverse().map(x=>(x.value>0?'+':'')+x.value+' ('+String(x.reason||'').slice(0,40)+')').join(' · '):'—')],
-   destination:'pets',action:t('Open Lumi and pet accounts','Отвори Луми и сметки на милениците'),packs:root.TrialumBillingCatalog?.list?.()||[]};
+   destination:'pets',action:t('Open Lumi and pet accounts','Отвори Луми и сметки на милениците'),packs:globalThis.TrialumBillingCatalog?.list?.()||[]};
  }
  if(key==='molecules'){
   return {key,title:t('Molecules','Молекули'),icon:'⚗️',value:s.compounds,
