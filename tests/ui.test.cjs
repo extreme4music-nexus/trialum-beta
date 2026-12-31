@@ -186,7 +186,7 @@ async function run(){
  const scrollAt=y=>{w.scrollY=y;w.dispatchEvent(new w.Event('scroll'));};
  scene.classList.add('scene-compact');
  scrollAt(210);scrollAt(20);scrollAt(0);
- assert(scene.classList.contains('scene-compact'),'Layout-only scroll changes must preserve the user's compact scene state');
+ assert(scene.classList.contains('scene-compact'),'Layout-only scroll changes must preserve compact scene state');
  scene.classList.remove('scene-compact');
  scrollAt(215);scrollAt(0);
  assert(!scene.classList.contains('scene-compact'),'Layout-only scroll changes must preserve the expanded scene state');
