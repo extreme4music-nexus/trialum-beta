@@ -5,7 +5,7 @@ import android.webkit.JavascriptInterface
 import org.json.JSONObject
 
 /**
- * User-invoked, entirely offline license reader for Trialum 1.4 v44.
+ * User-invoked, entirely offline license reader for Trialum 1.5.6 v47.
  *
  * Every release includes the resolved Android runtime license inventory,
  * bundled OSS notices, model-download terms and license text. Missing one
@@ -59,7 +59,7 @@ internal class LicensesBridge(private val context: Context) {
         }
 
         return listOf(
-            "TRIALUM — Third-party software notices | 1.4 v44",
+            "TRIALUM — Third-party software notices | 1.5.6 v47",
             "No network connection is needed to read these notices. " +
                 "Optional GGUF models are NOT bundled in this APK.",
             "TRIALUM THIRD-PARTY SUMMARY",
