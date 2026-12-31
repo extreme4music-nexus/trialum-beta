@@ -6,8 +6,8 @@ const {JSDOM}=require('jsdom');
 const ROOT=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const scripts=[
- 'js/legal-consent.js','js/theme.js','js/i18n.js','js/onboarding.js','js/cognitive-memory.js','js/engine.js','js/evolution.js','js/progression.js','js/longplay.js','js/fauna-lab.js','js/debug-tools.js','js/presence.js',
- 'js/playground.js','js/peer.js','js/social.js','js/messages.js','js/shared-playground.js','js/shared-scene.js','js/creature-art.js','js/world.js','js/share.js','js/gif-encoder.js','js/media.js','js/play-games.js','js/expansion-ui.js','js/advanced-intelligence.js','js/longplay-ui.js','js/warehouse-inventory.js','js/food-supply-chain.js','js/food-home-ui.js','js/app.js'
+ 'js/legal-consent.js','js/theme.js','js/i18n.js','js/onboarding.js','js/cognitive-memory.js','js/cognitive-context.js','js/engine.js','js/evolution.js','js/progression.js','js/longplay.js','js/locked-billing.js','js/action-economy.js','js/plant-lifecycle.js','js/day-passes.js','js/plant-lifecycle-ui.js','js/fauna-lab.js','js/pet-ai-capabilities.js','js/debug-tools.js','js/memory-integrity.js','js/private-restore.js','js/storage.js','js/presence.js',
+ 'js/playground.js','js/game-knowledge.js','js/player-guide.js','js/peer.js','js/social.js','js/local-conversations.js','js/encrypted-archive.js','js/shared-shop.js','js/shared-store-ui.js','js/shared-playground.js','js/messages.js','js/shared-playground-art.js','js/shared-scene.js','js/audio.js','js/creature-art.js','js/world.js','js/share.js','js/gif-encoder.js','js/media.js','js/expansion-ui.js','js/play-games.js','js/ai-context.js','js/mnemos-context.js','js/advanced-intelligence.js','js/playground-memory.js','js/playground-dialogue-session.js','js/playground-ai.js','js/pet-chat-ui.js','js/longplay-ui.js','js/action-topup-ui.js','js/day-passes-ui.js','js/resource-hud-ui.js','js/player-guide-ui.js','js/warehouse-inventory.js','js/food-supply-chain.js','js/food-home-ui.js','js/lumi-economy.js','js/commerce-ui.js','js/app.js'
 ];
 function create(){
  const dom=new JSDOM(html,{url:'https://appassets.androidplatform.net/assets/web/index.html',runScripts:'outside-only',pretendToBeVisual:true});
@@ -21,7 +21,7 @@ function create(){
  w.TrialumAndroid={betaTesterToolsEnabled:()=>true,ageSignalsAdultEligible:()=>true,
   socialApiUrl:()=>'',socialCredential:()=>'',pushStatus:()=> 'unavailable'};
  for(const file of scripts.slice(0,-1))w.eval(fs.readFileSync(path.join(ROOT,file),'utf8'));
- w.localStorage.setItem('trialum.terms.accepted.v40',JSON.stringify({version:40,acceptedAt:'2026-11-19T00:00:00.000Z'}));
+ w.localStorage.setItem('trialum.terms.accepted.v47',JSON.stringify({version:47,acceptedAt:'2026-11-19T00:00:00.000Z'}));
  const E=w.TrialumEngine;
  const world=E.newGame('real');world.settings.language='mk'; // Existing MK assertions remain deterministic; locale auto mode is tested separately.
  world.stage=7;world.lastDay=400;world.createdAt=Date.now()-399*E.DAY_MS;
@@ -44,7 +44,7 @@ function create(){
  w.TrialumStorage={load:async()=>world,save:async()=>({ok:true,backend:'TEST'}),clear:async()=>{},parseImport:(s)=>JSON.parse(s)};
  w.TrialumAudio={sync:noop,sfx:noop,speak:noop,setVolume:noop};
  w.eval(fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8'));
- return{w,world,dom,E};
+ return{w,world,dom,E,fixturePet,compatibleFood};
 }
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // Pure renderer lifecycle probe. No loaded world means no RAF. Hidden/off-tab
@@ -173,7 +173,7 @@ async function run(){
  assertAudioLifecycle();
  assertViewportLifecycle();
  assertPlaygroundPaintLifecycle();
- const {w,world,dom}=create(),errors=[];
+ const {w,world,dom,E,fixturePet,compatibleFood}=create(),errors=[];
  w.addEventListener('error',e=>{errors.push(e.message);e.preventDefault()});
  await delay(120);
  const d=w.document;
