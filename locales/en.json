@@ -999,7 +999,9 @@
     "Проверка на дозволи и согласност": "Permissions and consent check",
     "Локалната меморија постои и без AI.": "Local memory exists even without AI.",
     "Социјалните услуги остануваат исклучени. Офлајн играта е достапна.": "Social services remain disabled. Offline play is available.",
-    "За безбедност, разговорот не беше испратен бидејќи може да открива лични податоци.": "For safety, the message was not sent because it may reveal personal information."
+    "За безбедност, разговорот не беше испратен бидејќи може да открива лични податоци.": "For safety, the message was not sent because it may reveal personal information.",
+    "Хидратација / жед": "Hydration / thirst",
+    "Пиј вода": "Drink water"
   },
   "words": {
     "жива": "living",
