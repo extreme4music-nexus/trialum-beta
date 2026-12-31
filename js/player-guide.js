@@ -39,6 +39,7 @@ function hints(s,screen='lab',petId=null,lang='en'){
  if(h&&E.envScore?.(h)<58)add('habitat-quality','Habitat quality is low: check oxygen, toxins, cleanliness and minerals.','Квалитетот на биосветот е низок: провери кислород, токсини, чистота и минерали.','habitats');
  if(p&&Number(p.satiety)<40)add('hungry','This pet is hungry: check its home reserve and personal Lumi before automatic emergency supply.','Миленичето е гладно: провери ја домашната резерва и личните Луми пред итно автоматско снабдување.','food');
  if(p&&Number(p.health)<60)add('clinic','This pet may need a virtual check-up; the fee comes from its personal wallet.','Миленичето може да има потреба од виртуелен преглед; трошокот е од неговата лична сметка.','clinic');
+ if(p&&Number(p.hydration??100)<40)add('thirst','This pet is thirsty. Use Drink Water from its reserve, or generate one dose for 2 Lumi from its personal wallet.','Миленичето е жедно. Користи Пиј вода од неговата резерва или создај доза за 2 Луми од личната сметка.','pets');
  if(p&&p.actionsLeft===0)add('pet-actions','This pet has no actions: action refills are paid from the central treasury, or you can wait.','Ова милениче нема акции: дополнувањето се плаќа од централната ризница или можеш да почекаш.','pets');
  const plants=[...(s.agro?.gardenPlants||[]),...(s.habitats||[]).flatMap(x=>x.flora||[])];
  if(plants.some(z=>!z.dead&&(Number(z.hydration)<35||Number(z.health)<40)))add('plants','Plants need urgent water or care before further day skipping.','Растенијата имаат потреба од вода и нега пред прескокнување денови.','plants');
@@ -56,6 +57,8 @@ function answer(question,s,p,opts={}){
  if(/\b(hello|hi|hey|greetings)\b/.test(q))return "Hello! I'm "+who+". I can help with food, Lumi, actions, plants, habitats, research, and what to do next.";
  if(/\b(food|feed|hungry|eat|recipe|warehouse)\b/.test(q))
   return "To get food: open More > Food, produce a compatible recipe in the Nutrition Laboratory, move portions through the Warehouse into this pet's Home Reserve, then press Feed in Pets. Check the pet's actions and food compatibility.";
+ if(/\b(thirst|hydration|drink water|pet water|hydrated)\b/.test(q))
+  return "Check the selected pet’s hydration meter in Pets. Drink Water uses one stored dose. If no dose is available, the game can generate one for 2 Lumi from that pet’s personal wallet. Drinking uses one of the pet’s daily actions.";
  if(/\b(credits?|earn|rewards?|money|currency|lumi)\b/.test(q))
   return "Pet rewards are split automatically: 70% goes to that pet’s wallet and 30% to the central treasury. Pet care and pet-specific purchases use the pet wallet. General costs, day passes and action refills use central Lumi. Real-money Lumi purchases are unavailable in v47.";
  if(/\b(shop|market|store|purchase|buy|item)\b/.test(q))
