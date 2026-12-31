@@ -31,6 +31,7 @@ function ensure(s){
   p.lumiAccount.earned=cap(p.lumiAccount.earned,0,100000000);
   p.lumiAccount.spent=cap(p.lumiAccount.spent,0,100000000);
   p.carePlan=p.carePlan&&typeof p.carePlan==='object'?p.carePlan:{recipeId:'auto',personalReserve:3,allowShared:true,autoGenerate:true,waterReserve:3,waterAutoGenerate:true};
+  if(!Number.isFinite(Number(p.waterStock)))p.waterStock=cap(p.carePlan.waterReserve||3,1,10);
  }
  return s;
 }
