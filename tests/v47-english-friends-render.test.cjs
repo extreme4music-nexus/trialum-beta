@@ -14,7 +14,7 @@ test('v47 English Friends profile screen contains no untranslated Macedonian UI'
  w.TrialumAndroid={socialApiUrl:()=> 'https://friends.example',socialCredential:()=> 'A'.repeat(43),
   ageSignalsAdultEligible:()=>true,socialForegroundActive:()=>true,
   requestSocialIntegrity:id=>{w.queueMicrotask(()=>w.TrialumSocialIntegrityEvent({requestId:id,status:'ok',token:'integrity-token'}));return true;}};
- w.TrialumSocialIntegrityEvent=event=>w.TrialumSocial.setIntegrityResult(event);
+ w.TrialumSocialIntegrityEvent=event=>w.TrialumSocialEligibilityController.onIntegrityResult(event);
  w.TrialumMessages={deactivate(){}};
  w.TrialumShared={deactivate(){}};
  w.TrialumPeer={clear(){}};
