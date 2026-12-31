@@ -266,7 +266,7 @@ async function run(){
  assert(water&&!water.disabled,'Manual water action should be enabled below full hydration');
  const hydrationBefore=Number(fixturePet.hydration);
  water.click();
- assert(Number(fixturePet.hydration)>hydrationBefore,'Manual drinking did not restore hydration');
+ assert(Number(fixturePet.hydration)>hydrationBefore,'Manual drinking did not restore hydration. value='+fixturePet.hydration+' before='+hydrationBefore+' actions='+fixturePet.actionsLeft+' toast='+d.getElementById('toast')?.textContent);
  assert(panel.querySelector('details[data-details-key="pet-food-home"]')?.open,'Personal food menu closed after drinking');
  const reserveAfter=w.TrialumWarehouseInventory.petView(world,E.foodRecipes,fixturePet.id).find(r=>r.id===compatibleFood.id).petReserve;
  assert.equal(reserveAfter,1,'Manual feed should consume exactly one personal portion');
