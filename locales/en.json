@@ -1001,7 +1001,16 @@
     "Социјалните услуги остануваат исклучени. Офлајн играта е достапна.": "Social services remain disabled. Offline play is available.",
     "За безбедност, разговорот не беше испратен бидејќи може да открива лични податоци.": "For safety, the message was not sent because it may reveal personal information.",
     "Хидратација / жед": "Hydration / thirst",
-    "Пиј вода": "Drink water"
+    "Пиј вода": "Drink water",
+    "Социјалните функции остануваат заклучени: не е споделен сигнал за возрастна група 18+.": "Social features remain locked because Google Play did not share an eligible 18+ age signal.",
+    "Play Integrity не е достапен. Провери дека апликацијата е инсталирана преку Play тестирањето и пробај повторно.": "Play Integrity is unavailable. Confirm the app was installed from a Play test track, then try again.",
+    "Play Integrity не одговори навреме. Провери ја врската и пробај повторно.": "Play Integrity timed out. Check your connection and try again.",
+    "Серверот привремено не може да ја потврди дозволата. Профилот не е изменет; пробај повторно.": "The server could not verify eligibility right now. Your profile was not changed. Try again.",
+    "Серверската дозвола истече. Освежи ја проверката за повторно да се поврзеш.": "The server eligibility lease expired. Refresh the check to reconnect.",
+    "Серверот бара нова проверка на социјалната дозвола.": "The server requires a new social eligibility check.",
+    "Социјалните функции се паузирани додека Trialum не се врати во преден план.": "Social features are paused while Trialum is in the background.",
+    "Проверката беше заменета со понова. Пробај повторно.": "A newer check replaced this one. Try again.",
+    "Серверот врати невалидна дозвола. Социјалните функции остануваат исклучени.": "The server returned an invalid eligibility lease. Social features remain locked."
   },
   "words": {
     "жива": "living",
@@ -2661,6 +2670,10 @@
     "плаќањата": "payments",
     "активни": "active",
     "безбедна": "safe",
-    "одговорите": "replies"
+    "одговорите": "replies",
+    "Лумира": "Lumira",
+    "Кристел": "Kristel",
+    "Нубела": "Nubela",
+    "Флорикс": "Florix"
   }
 }
