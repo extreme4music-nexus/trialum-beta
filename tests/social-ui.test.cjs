@@ -69,7 +69,7 @@ test('server eligibility is acquired only after consent and does not create a pr
   assert.equal(calls,0,'no social request before opt-in');
   assert.equal(globalThis.TrialumSocial.isSocialAllowed(),false);
   assert.equal(await globalThis.TrialumSocial.setSocialConsent(true),true);
-  assert.ok(calls>=3,'consent enables the challenge, Integrity verification and status check');
+  assert.ok(calls>=3,`consent enables challenge, Integrity verification and status check (calls=${calls}, state=${JSON.stringify(globalThis.TrialumSocial.getState())})`);
   assert.equal(globalThis.TrialumSocial.isSocialAllowed(),true);
   assert.equal(globalThis.TrialumSocial.isSocialProfileActive(),false,'a lease alone does not create a profile');
   await globalThis.TrialumSocial.setSocialConsent(false);
