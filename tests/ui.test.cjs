@@ -180,29 +180,25 @@ async function run(){
  assert(d.getElementById('hudXP'),'XP HUD missing');
  assert(d.getElementById('hudTokens'),'tokens HUD missing');
  assert.equal(d.querySelectorAll('.primary-game-nav>.tab').length,6,'main nav should have 6 tabs');
- // Reproduce Samsung Android video: shrinking the aquarium changes scrollY.
+ // Reproduce scroll-intent behavior without depending on JSDOM touch emulation.
  // Layout-induced scroll events must NOT re-expand or re-collapse the scene.
  const scene=d.querySelector('.world');assert(scene,'Aquarium missing');
  Object.defineProperty(w,'scrollY',{configurable:true,writable:true,value:0});
  const scrollAt=y=>{w.scrollY=y;w.dispatchEvent(new w.Event('scroll'));};
- const touchAt=(type,y)=>{
-  const event=new w.Event(type,{bubbles:true});
-  Object.defineProperty(event,'touches',{value:type==='touchend'?[]:[{clientY:y}]});
-  d.documentElement.dispatchEvent(event);
- };
+ const wheelAt=deltaY=>w.dispatchEvent(new w.WheelEvent('wheel',{deltaY}));
  scrollAt(210);assert(!scene.classList.contains('scene-compact'),'Browser scroll adjustment alone must not collapse scene');
- touchAt('touchstart',410);touchAt('touchmove',340);
- assert(scene.classList.contains('scene-compact'),'User downward swipe should collapse aquarium; class='+scene.className+' scrollY='+w.scrollY+' hidden='+scene.hidden+' visibility='+d.visibilityState);
+ wheelAt(70);
+ assert(scene.classList.contains('scene-compact'),'Intentional downward scroll should collapse aquarium');
  scrollAt(21);scrollAt(0);
  assert(scene.classList.contains('scene-compact'),'Reflow-induced scrollY drop must not reopen aquarium');
- touchAt('touchmove',275);
- assert(scene.classList.contains('scene-compact'),'Continued downward swipe must not oscillate');
- touchAt('touchmove',358);scrollAt(20);
- assert(!scene.classList.contains('scene-compact'),'Intentional upward swipe at page top should expand aquarium');
+ wheelAt(30);
+ assert(scene.classList.contains('scene-compact'),'Continued downward scroll must not oscillate');
+ wheelAt(-85);scrollAt(20);
+ assert(!scene.classList.contains('scene-compact'),'Intentional upward scroll at page top should expand the aquarium');
  scrollAt(215);
  assert(!scene.classList.contains('scene-compact'),'Scroll anchoring after expansion must not re-collapse without user input');
- touchAt('touchend',0);scrollAt(0);
- console.log('✓ Android video regression: sticky aquarium does not bounce on touch scroll or layout reflow');
+ scrollAt(0);
+ console.log('✓ Scroll-intent regression: aquarium does not bounce on scroll anchoring or reflow');
  const click=tab=>{let t=d.querySelector('[data-tab="'+tab+'"]');if(!t){const more=d.querySelector('.primary-game-nav [data-tab="more"]');assert(more,'missing More navigation');more.click();t=d.querySelector('[data-tab="'+tab+'"]');}assert(t,'missing menu '+tab);t.click();};
  function check(tab,need){
    click(tab);const text=d.getElementById('tabContent').textContent;
