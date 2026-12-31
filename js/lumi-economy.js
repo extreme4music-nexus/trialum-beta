@@ -269,6 +269,24 @@ const MEDICINES=Object.freeze([
  {id:'habitat-care',name:'Пакет за грижа за живеалиште',cost:25,health:10,clean:30},
  {id:'wellness-kit',name:'Пакет за општа благосостојба',cost:60,health:55,clean:15}
 ]);
+function petDrink(s,petId){
+ ensure(s);const p=s.pets.find(x=>x.id===petId);if(!p)return fail('Избери милениче.');
+ if(p.actionsLeft<=0)return fail(p.name+' ги искористи своите дневни акции.');
+ p.waterStock=cap(p.waterStock,0,100);s.sharedWaterStock=cap(s.sharedWaterStock,0,100000);
+ if(p.waterStock<1&&s.sharedWaterStock>0){
+  s.sharedWaterStock--;p.waterStock++;writeLedger(s,{type:'water-transfer',petId:p.id,amount:1,source:'manual-drink'});
+ }
+ if(p.waterStock<1){
+  if(!spendPet(s,p,2,'Рачно создавање вода за пиење'))return fail('Нема вода во резервата или доволно Луми на личната сметка за една доза.');
+  p.waterStock++;s.foodFactory=s.foodFactory&&typeof s.foodFactory==='object'?s.foodFactory:{stock:{}};
+ }
+ p.waterStock--;
+ p.hydration=Math.min(100,(Number.isFinite(Number(p.hydration))?Number(p.hydration):100)+45);
+ p.actionsLeft--;
+ root.TrialumCognitiveMemory?.record(p,'drink',{day:s.lastDay,location:p.habitatId,source:'manual'});
+ writeLedger(s,{type:'pet-drank-water',petId:p.id,amount:1,hydration:p.hydration});
+ return ok(p.name+' испи вода. Хидратација: '+Math.round(p.hydration)+'%.');
+}
 function clinicVisit(s,petId){
  ensure(s);const p=s.pets.find(x=>x.id===petId);if(!p)return fail('Избери милениче.');
  const cost=20;if(!spendPet(s,p,cost,'Посета на виртуелна амбуланта'))return fail('Потребни се 20 Луми за преглед.');
@@ -307,6 +325,7 @@ E.transferCentralLumiToPet=transferCentralToPet;
 E.longplayUseCredits=(s,value,reason)=>{ensure(s);const l=E.ensureLongplay(s),n=cap(value,1,10000000);if(l.credits<n)return fail('Потребни се '+n+' Луми.');l.credits-=n;l.ledger.push({day:s.lastDay,value:-n,reason:String(reason||'Трошење').slice(0,80),type:'spent'});return ok('Потрошени се '+n+' Луми.');};
 E.purchaseDayPass= purchaseDayPass;
 E.petClinicVisit=clinicVisit;
+E.petDrink=petDrink;
 E.petPharmacyBuy=pharmacyBuy;
 E.petPharmacyUse=pharmacyUse;
 E.petMedicines=MEDICINES;
