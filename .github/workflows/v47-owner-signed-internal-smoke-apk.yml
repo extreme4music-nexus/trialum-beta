@@ -35,6 +35,7 @@ jobs:
       TRIALUM_FIREBASE_PROJECT_ID: ${{ vars.TRIALUM_FIREBASE_PROJECT_ID }}
       TRIALUM_FIREBASE_SENDER_ID: ${{ vars.TRIALUM_FIREBASE_SENDER_ID }}
       TRIALUM_PGS_PROJECT_ID: ${{ vars.TRIALUM_PGS_PROJECT_ID }}
+      TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER: ${{ vars.TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +60,8 @@ jobs:
           : "${TRIALUM_SOCIAL_API_URL:?Missing TRIALUM_SOCIAL_API_URL repository variable}"
           [[ "$TRIALUM_SOCIAL_API_URL" =~ ^https://[A-Za-z0-9.-]+(:443)?$ ]]
           : "${TRIALUM_PGS_PROJECT_ID:?Missing TRIALUM_PGS_PROJECT_ID repository variable}"
+          : "${TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER:?Missing TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER repository variable}"
+          [[ "$TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER" =~ ^[0-9]{6,25}$ ]]
           [[ "$TRIALUM_PGS_PROJECT_ID" =~ ^[0-9]{6,25}$ ]]
           : "${TRIALUM_FIREBASE_API_KEY:?Missing Firebase client API key repository variable}"
           : "${TRIALUM_FIREBASE_APP_ID:?Missing release Firebase Android app ID repository variable}"
@@ -88,6 +91,7 @@ jobs:
             "-PtrialumFirebaseProjectId=$TRIALUM_FIREBASE_PROJECT_ID"
             "-PtrialumFirebaseSenderId=$TRIALUM_FIREBASE_SENDER_ID"
             "-PtrialumPgsProjectId=$TRIALUM_PGS_PROJECT_ID"
+            "-PtrialumIntegrityCloudProjectNumber=$TRIALUM_INTEGRITY_CLOUD_PROJECT_NUMBER"
           )
           gradle -p android-template :app:assembleInternalBeta --no-daemon --stacktrace "${args[@]}"
       - name: Verify package and prepare owner-signing artifact
