@@ -6,8 +6,8 @@ const {JSDOM}=require('jsdom');
 const ROOT=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
 const scripts=[
- 'js/legal-consent.js','js/theme.js','js/i18n.js','js/onboarding.js','js/engine.js','js/evolution.js','js/progression.js','js/longplay.js','js/fauna-lab.js','js/debug-tools.js',
- 'js/playground.js','js/peer.js','js/social.js','js/messages.js','js/shared-playground.js','js/shared-scene.js','js/creature-art.js','js/world.js','js/share.js','js/gif-encoder.js','js/media.js','js/play-games.js','js/expansion-ui.js','js/advanced-intelligence.js','js/longplay-ui.js','js/app.js'
+ 'js/legal-consent.js','js/theme.js','js/i18n.js','js/onboarding.js','js/cognitive-memory.js','js/engine.js','js/evolution.js','js/progression.js','js/longplay.js','js/fauna-lab.js','js/debug-tools.js','js/presence.js',
+ 'js/playground.js','js/peer.js','js/social.js','js/messages.js','js/shared-playground.js','js/shared-scene.js','js/creature-art.js','js/world.js','js/share.js','js/gif-encoder.js','js/media.js','js/play-games.js','js/expansion-ui.js','js/advanced-intelligence.js','js/longplay-ui.js','js/warehouse-inventory.js','js/food-supply-chain.js','js/food-home-ui.js','js/app.js'
 ];
 function create(){
  const dom=new JSDOM(html,{url:'https://appassets.androidplatform.net/assets/web/index.html',runScripts:'outside-only',pretendToBeVisual:true});
@@ -33,6 +33,14 @@ function create(){
  world.activeHabitat='hab-1';
  world.logs.push({kind:'milestone',day:10,text:'Создадена пробна клетка'});
  E.ensureLongplay(world);
+ const created=E.createPet(world,0);assert(created.ok,'UI fixture pet creation failed: '+created.message);
+ const fixturePet=E.currentPet(world);fixturePet.actionsLeft=8;fixturePet.hydration=35;fixturePet.satiety=35;fixturePet.joy=30;fixturePet.clean=30;fixturePet.energy=30;fixturePet.bond=20;
+ const compatibleFood=E.foodRecipes.find(f=>E.feedCompatible(E.SPECIES[fixturePet.species],f,fixturePet));
+ assert(compatibleFood,'UI fixture has no compatible food');
+ world.foodFactory.stock[compatibleFood.id]=3;
+ const supplied=w.TrialumWarehouseInventory.transferPet(world,E.foodRecipes,{op:'supply',recipe:compatibleFood.id,petId:fixturePet.id,zone:'rack',amount:2},
+  (receiver,f)=>E.feedCompatible(E.SPECIES[receiver.species],f,receiver));
+ assert(supplied.ok,'UI fixture personal pantry setup failed: '+supplied.message);
  w.TrialumStorage={load:async()=>world,save:async()=>({ok:true,backend:'TEST'}),clear:async()=>{},parseImport:(s)=>JSON.parse(s)};
  w.TrialumAudio={sync:noop,sfx:noop,speak:noop,setVolume:noop};
  w.eval(fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8'));
@@ -256,6 +264,31 @@ async function run(){
  check('pets','Миленици');
  assert(d.getElementById('selectedPetMount'),'Pet care panel must be scoped to Pets');
  assert(d.getElementById('selectedPanel')?.closest('#tabContent'),'Pet care panel must not be duplicated in global sidebar');
+ const panel=d.getElementById('selectedPanel'),homeDetails=panel.querySelector('details[data-details-key="pet-food-home"]');
+ assert(homeDetails,'Personal food home accordion missing from selected pet');
+ const reserveBefore=w.TrialumWarehouseInventory.petView(world,E.foodRecipes,fixturePet.id).find(r=>r.id===compatibleFood.id).petReserve;
+ assert.equal(reserveBefore,2,'Personal food reserve fixture did not reach the pet');
+ homeDetails.open=true;
+ const careButtons=[...panel.querySelectorAll('[data-do="petCare"]')];
+ assert.deepEqual(careButtons.map(b=>b.dataset.kind).sort(),['feed','play','rest','talk','wash'],'All five manual care buttons must render');
+ const actions=[['play','joy'],['feed','satiety'],['wash','clean'],['rest','energy'],['talk','bond']];
+ for(const [kind,field] of actions){
+  const before=Number(fixturePet[field]);
+  const button=panel.querySelector('[data-do="petCare"][data-kind="'+kind+'"]');
+  assert(button&&!button.disabled,'Manual '+kind+' action should be enabled for an eligible pet');
+  button.click();
+  assert(Number(fixturePet[field])>before,'Manual '+kind+' click did not change '+field);
+  assert(panel.querySelector('details[data-details-key="pet-food-home"]')?.open,'Personal food menu closed after '+kind+' action');
+ }
+ const water=panel.querySelector('[data-do="petDrink"]');
+ assert(water&&!water.disabled,'Manual water action should be enabled below full hydration');
+ const hydrationBefore=Number(fixturePet.hydration);
+ water.click();
+ assert(Number(fixturePet.hydration)>hydrationBefore,'Manual drinking did not restore hydration');
+ assert(panel.querySelector('details[data-details-key="pet-food-home"]')?.open,'Personal food menu closed after drinking');
+ const reserveAfter=w.TrialumWarehouseInventory.petView(world,E.foodRecipes,fixturePet.id).find(r=>r.id===compatibleFood.id).petReserve;
+ assert.equal(reserveAfter,1,'Manual feed should consume exactly one personal portion');
+ console.log('✓ Selected pet, all manual care actions, water, personal food reserve and open-menu persistence');
  check('research','Истражувања');
  assert(w.TrialumMedia?.open,'Media picker module missing');
  assert(w.TrialumMedia.open(world),'Media chooser failed to open');
