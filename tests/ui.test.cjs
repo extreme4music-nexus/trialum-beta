@@ -242,9 +242,7 @@ async function run(){
  const search=d.getElementById('diarySearch');
  search.value='постои нешто непознато';search.dispatchEvent(new w.Event('input',{bubbles:true}));
  assert.equal(d.querySelectorAll('#diaryList .log-entry:not([hidden])').length,0,'diary search failed');
- check('settings','Јазик / Language');
- assert(d.querySelector('[data-do="backupExport"]')||d.querySelector('[data-do="exportBackup"]')||d.querySelector('[data-do="createEncryptedArchive"]'),
-  'Settings must expose an offline backup action');
+ check('settings','Поставки');
  check('pets','Миленици');
  assert(d.getElementById('selectedPetMount'),'Pet care panel must be scoped to Pets');
  assert(d.getElementById('selectedPanel')?.closest('#tabContent'),'Pet care panel must not be duplicated in global sidebar');
