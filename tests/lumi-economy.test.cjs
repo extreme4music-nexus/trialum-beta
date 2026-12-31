@@ -115,6 +115,8 @@ test('catalog accepts validated future products and blocks duplicate IDs',()=>{
 
 test('pet earnings split 30 percent to central treasury and 70 percent to the pet',()=>{
  const s=makeWorld(),p=s.pets[0],level=E.evolutionProgress(p).level,rate=0.25;
+ p.carePlan={recipeId:'auto',personalReserve:3,allowShared:true,autoGenerate:false,emergencyCare:false,waterAutoGenerate:false};
+ p.waterStock=3;
  const gross=Math.max(1,Math.floor((2+Math.sqrt(level)*1.35)*rate*4)),central=Math.floor(gross*0.3),pet=gross-central;
  const beforeCentral=s.longplay.credits,beforePet=p.lumiAccount.balance;
  E.longplayDailyCare(s,p,7);
