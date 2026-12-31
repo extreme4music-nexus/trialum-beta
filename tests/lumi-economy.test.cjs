@@ -12,7 +12,7 @@ require('../js/lumi-economy.js');
 function makeWorld(){
  const s=E.newGame('real');
  s.longplay.credits=900;
- s.habitats=[{id:'hab-a',biome:'crystal',capacity:20,flora:[]}];
+ s.habitats=[{id:'hab-a',biome:'crystal',capacity:20,flora:[],minerals:{macro:80,micro:80},chem:{ph:7.1,temp:24,oxygen:90,toxins:0},cleanliness:90,dayActions:4,floraSlots:6,bornDay:1}];
  s.foodFactory={stock:{}};
  const make=(id,name,balance,events)=>{
   const p={id,name,species:3,birthDay:1,ageDays:80,growth:50,satiety:40,joy:60,energy:70,clean:80,bond:30,habitatId:'hab-a',actionsLeft:4,
