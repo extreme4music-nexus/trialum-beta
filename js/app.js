@@ -763,6 +763,8 @@ async function init(){await globalThis.TrialumLegal?.requireTerms?.();globalThis
    toast(Social?.isAdultAllowed?.()?'Google Play сподели возрастна група 18+; Friends може доброволно да се активираат.':'Социјалните функции остануваат заклучени; основната игра работи офлајн.');
   });
  };
+ globalThis.TrialumSocialIntegrityEvent=event=>globalThis.TrialumSocialEligibilityController?.onIntegrityResult?.(event);
+ globalThis.TrialumSocialLifecycle=active=>globalThis.TrialumSocialEligibilityController?.onForeground?.(active===true);
  globalThis.TrialumNearbyEvent=event=>{Social?.nearbyEvent(event);if(event?.kind==='invite' && s)chooseTab('friends');};
  globalThis.TrialumSocialInvite=function(code){
   if(Social?.receive(code)){if(s)chooseTab('friends');else toast('Примена е покана за пријателство. Прво започни го светот.');}
