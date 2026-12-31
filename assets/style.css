@@ -662,3 +662,5 @@
 @media(max-width:600px){.commerce-hero{align-items:flex-start;flex-direction:column}.commerce-services{grid-template-columns:1fr}}
 
 .dna-hue-preview{display:block;margin:8px 0 10px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(90deg,hsl(var(--dna-hue,174) 76% 42%),hsl(var(--dna-hue,174) 82% 66%));color:#fff;font-weight:750;text-shadow:0 1px 3px #000;transition:background .08s linear}
+
+#dnaCreaturePreview{display:block;width:min(100%,360px);height:auto;margin:8px auto;border:1px solid rgba(151,233,220,.32);border-radius:16px;background:radial-gradient(ellipse at 50% 65%,#1b5260,#0a1c2b 72%);}
