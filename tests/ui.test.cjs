@@ -211,7 +211,7 @@ async function run(){
  assert(d.getElementById('tabContent').textContent.includes('Android'),'Browser-only Play Games must be safely disabled');
  console.log('✓ Google Play Games offline fallback UI');
  fixturePet.evolution.level=20;fixturePet.evolution.lastDay=world.lastDay;world.research.level=4;
- check('playground','Игротека');
+ check('playground','МОЈА ИГРОТЕКА');
  assert(scene.hidden,'Local playground must not show the sticky home aquarium');
  const sendPet=d.querySelector('[data-do="pgSend"]');assert(sendPet&&!sendPet.disabled,'Eligible pet needs a working send-to-playground action');
  sendPet.click();assert.equal(w.TrialumPresence.get(world,fixturePet.id).kind,w.TrialumPresence.LOCAL,'UI send did not place the pet in the local playground');
