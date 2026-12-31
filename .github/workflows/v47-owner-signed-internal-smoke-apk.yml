@@ -103,13 +103,12 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/trialum-random-signing/test-only.p12"
           SIGNED=candidates/Trialum-1.5.6-v47-internalBeta-RANDOM-SIGNED.apk
           STORE_PASS="$(openssl rand -hex 32)"
-          KEY_PASS="$(openssl rand -hex 32)"
           keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storetype PKCS12 \
-            -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias trialum-v47-test \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" -alias trialum-v47-test \
             -keyalg RSA -keysize 3072 -validity 30 \
             -dname "CN=Trialum Temporary Test Signing, O=Trialum, C=MK"
           "$APKSIGNER" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias trialum-v47-test \
-            --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" --out "$SIGNED" "$APK"
+            --ks-pass "pass:$STORE_PASS" --key-pass "pass:$STORE_PASS" --out "$SIGNED" "$APK"
           "$APKSIGNER" verify --verbose "$SIGNED"
           CERT_INFO="$("$APKSIGNER" verify --print-certs "$SIGNED")"
           printf '%s\n' "$CERT_INFO" | grep -E 'Signer #1 certificate SHA-256 digest:'
