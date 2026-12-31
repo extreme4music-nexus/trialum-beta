@@ -192,7 +192,7 @@ async function run(){
  };
  scrollAt(210);assert(!scene.classList.contains('scene-compact'),'Browser scroll adjustment alone must not collapse scene');
  touchAt('touchstart',410);touchAt('touchmove',340);
- assert(scene.classList.contains('scene-compact'),'User downward swipe should collapse aquarium');
+ assert(scene.classList.contains('scene-compact'),'User downward swipe should collapse aquarium; class='+scene.className+' scrollY='+w.scrollY+' hidden='+scene.hidden+' visibility='+d.visibilityState);
  scrollAt(21);scrollAt(0);
  assert(scene.classList.contains('scene-compact'),'Reflow-induced scrollY drop must not reopen aquarium');
  touchAt('touchmove',275);
