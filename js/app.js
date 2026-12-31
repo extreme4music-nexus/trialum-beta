@@ -590,6 +590,7 @@ function doAction(button){if(restoring||restoreRecoveryBlocked)return;const acti
  case 'buildStep':result=E.buildStep(s);sound='build';break;
  case 'createPet':result=E.createPet(s,Number(button.dataset.species));sound='grow';break;
  case 'petCare':result=E.petCare(s,s.selectedPet,kind);sound=kind==='wash'?'wash':kind==='play'?'play':kind==='feed'?'feed':'select';break;
+ case 'petDrink':result=E.petCare(s,s.selectedPet,'drink');sound='select';break;
  case 'petFoodSupply':case 'petFoodReturn':case 'petFeedPrepared':{
   const pet=E.currentPet(s),id=button.dataset.id,recipe=button.dataset.recipe;
   const location=Presence?.get(s,pet?.id);
