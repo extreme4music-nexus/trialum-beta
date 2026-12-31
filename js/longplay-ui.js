@@ -123,7 +123,7 @@ function pets(s){
  const lv=p?E.evolutionProgress(p).level:0,r=s.research.level;
  const training=skill.map(([id,label,level,lab])=>'<div class="card '+(p&&lv>=level&&r>=lab?'':'locked-card')+'"><h3>'+label+'</h3><p>🔒 Миленик ниво '+level+' и лабораторија '+lab+' · научено '+(p?.skills?.[id]||0)+'</p>'+b('🎓 Тренирај','longTrain','data-skill="'+id+'"',!p||lv<level||r<lab||p.actionsLeft<1)+(p?.skills?.[id]?b('▶ Покажи трик','performTrick','data-skill="'+id+'"'):'' )+'</div>').join('');
  const list=s.pets.map(q=>'<button data-do="selectPet" data-id="'+esc(q.id)+'" class="pet-option '+(s.selectedPet===q.id?'active':'')+'"><span class="emoji">'+E.SPECIES[q.species].icon+'</span><span><b>'+esc(q.name)+'</b><small>'+
- esc(E.SPECIES[q.species].name)+' · ниво '+E.evolutionProgress(q).level+' · '+q.actionsLeft+'/'+E.petActionLimit(s)+' акции · '+(q.lineage?.length||1)+' генерации</small></span></button>').join('');
+ esc(E.SPECIES[q.species].name)+' · ниво '+E.evolutionProgress(q).level+' · '+q.actionsLeft+'/'+E.petActionLimit(s)+' акции · 💧 '+Math.round(q.hydration??100)+'% хидратација · '+(q.lineage?.length||1)+' генерации</small></span></button>').join('');
  const lumi=E.ensureLumiEconomy(s),care=p?.carePlan||{},wallet=p?.lumiAccount||{balance:0},ancestors=p?(root.TrialumCognitiveMemory?.ensure(p)?.ancestralMemories||[]):[];
  return '<div class="tab-main"><h2>🐾 Миленици · независна еволуција</h2><p class="desc">Секое милениче има меморија, лоза, лична сметка и сопствен план за грижа.</p><div class="pet-list">'+(list||'<p>Прво одгледај ќелија и изгради живеалиште.</p>')+'</div>'+
  (p?'<section class="card pet-economy"><h3>✨ Лична сметка · '+esc(p.name)+'</h3><p><b>'+fmt(wallet.balance)+' Луми</b> · заработено '+fmt(wallet.earned)+' · централна ризница '+fmt(s.longplay.credits)+'</p>'+
@@ -303,7 +303,7 @@ function more(){
  '<span><b>'+name+'</b><small>'+note+'</small></span><span aria-hidden="true">›</span></button>').join('')+'</div></div>';
 }
 const views={more,about:help,lab:catalog,research,habitats:habitat,food,dna,pets,plants:s=>root.TrialumPlantUI?.render(s)||plants(s),settings,notifications,playground:s=>root.TrialumPlayground?.render(s)||'<p>Игротеката не е достапна.</p>',shared:s=>root.TrialumShared?.render(s)||'<p>Заедничката игротека не е достапна.</p>',messages:s=>root.TrialumMessages?.render(s)||'<p>Пораките не се достапни.</p>',playgames:()=>root.TrialumPlayGames?.render()||'<p>Play Games не е достапен.</p>'};
-const actions=new Set(['petChatAsk','petChatConsent','petChatDownload','petChatImport','petChatMic','petChatSpeak','mindToggle','mindTier','mindDownload','mindAsk','performTrick','llmDownload','llmAsk','debugToggle','debugDays','debugResources','debugPet','exportCrashLog','longInvent','longCraftMaterial','longHabUpgrade','longTrain','transformDNA','longBoost','petLumiTransfer','centralLumiTransfer','careSharedToggle','careWaterToggle','careAutoToggle','clinicVisit','pharmacyBuy','pharmacyUse','careReserve','lumiDayPass','lumiBuy','mergeHabitats']);
+const actions=new Set(['selectPet','petDrink','petChatAsk','petChatConsent','petChatDownload','petChatImport','petChatMic','petChatSpeak','mindToggle','mindTier','mindDownload','mindAsk','performTrick','llmDownload','llmAsk','debugToggle','debugDays','debugResources','debugPet','exportCrashLog','longInvent','longCraftMaterial','longHabUpgrade','longTrain','transformDNA','longBoost','petLumiTransfer','centralLumiTransfer','careSharedToggle','careWaterToggle','careAutoToggle','clinicVisit','pharmacyBuy','pharmacyUse','careReserve','lumiDayPass','lumiBuy','mergeHabitats']);
 root.TrialumExpansion={
  render(page,s){if(!s)return '';E.ensureLongplay(s);if(views[page])return (['lab','habitats','pets','research','more'].includes(page)?'':'<button class="section-back" data-tab="more">‹ Повеќе</button>')+views[page](s);return previous.render(page,s);},
  can(action){return actions.has(action)||previous.can(action);},
@@ -378,6 +378,8 @@ root.TrialumExpansion={
  case 'lumiDayPass':result=E.purchaseDayPass(s,Number(b.dataset.days));break;
  case 'lumiBuy':result=E.lumiPurchase(s,b.dataset.item);break;
  case 'mergeHabitats':{const ids=[...document.querySelectorAll('[data-habitat-merge]:checked')].map(x=>x.value);result=E.mergeHabitats(s,ids);break;}
+ case 'selectPet':{result=E.selectPet(s,b.dataset.id);break;}
+ case 'petDrink':{const p=E.currentPet(s);result=p?E.petDrink(s,p.id):{ok:false,message:'Избери милениче.'};break;}
  case 'petLumiTransfer':{const p=E.currentPet(s);result=p?E.transferPetLumi(s,p.id,p.lumiAccount?.balance||0):{ok:false,message:'Избери милениче.'};break;}
  case 'centralLumiTransfer':{const p=E.currentPet(s);result=p?E.transferCentralLumiToPet(s,p.id,Number(b.dataset.amount)):{ok:false,message:'Избери милениче.'};break;}
  case 'careSharedToggle':{const p=E.currentPet(s);if(!p)result={ok:false,message:'Избери милениче.'};else{p.carePlan.allowShared=p.carePlan.allowShared===false;result={ok:true,message:'Поставките за заедничка храна се зачувани.'};}break;}
