@@ -23,8 +23,8 @@ function food(s){
 }
 function dna(s){
  const r=E.ensureResearch(s),p=E.currentPet(s),lv=p?E.evolutionProgress(p).level:0,ok=r.level>=6&&lv>=22;
- const target=p?Number(p.species)+1:0,req=target?E.longplayLineages?.[target]:null;
- const gate=target>=4&&E.longplayRequirements?E.longplayRequirements(s,target):null;
+ const target=p&&Number(p.species)<10?Number(p.species)+1:0,req=target?E.longplayLineages?.[target]:null;
+ const gate=target>0&&E.longplayRequirements?E.longplayRequirements(s,target):null;
  const parents=req?(s.pets||[]).filter(x=>x.species===req.source):[];
  const ready=parents.filter(x=>E.evolutionProgress(x).level>=(req.sourceLevel||1));
  const required=target<7?2:target<9?3:4;
