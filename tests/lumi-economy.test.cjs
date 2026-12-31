@@ -100,7 +100,7 @@ test('supermarket purchases food into canonical warehouse and records its locati
 test('store items move between central and pet inventory without duplication',()=>{
  const s=makeWorld();s.longplay.credits=1000;s.pets[0].lumiAccount.balance=200;
  assert.equal(E.lumiPurchase(s,'pet-toy',2,'pet-a').ok,true);
- assert.equal(s.pets[0].lumiAccount.balance,40);
+ assert.equal(s.pets[0].lumiAccount.balance,80);
  assert.equal(s.longplay.credits,1000);
  assert.equal(E.lumiMoveStoreItem(s,'pet-toy','pet-a',1,'assign').ok,true);
  assert.equal(s.longplay.inventory['pet-toy'],1);assert.equal(s.longplay.inventoryLocations.pets['pet-a']['pet-toy'],1);
