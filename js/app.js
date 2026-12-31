@@ -236,7 +236,9 @@ function renderTab(){
  const mount=el('selectedPetMount');
  if(tab==='pets'&&mount&&panel)mount.appendChild(panel);
  globalThis.TrialumI18n?.translateDOM?.(el('tabContent'));
- restoreDetails(el('tabContent'),openDetails);renderedTab=tab;
+ restoreDetails(el('tabContent'),openDetails);
+ if(tab==='pets')restoreDetails(panel,openPetDetails);
+ renderedTab=tab;
  if(tab==='pets')globalThis.TrialumPetChat?.scroll?.();
  if(tab==='playground')PG?.mount(s,{onSelect:id=>{const r=PG.replay(s,id);if(r.ok)toast(r.message);},onNotice:toast,onRender:renderTab});
  if(tab==='shared')globalThis.TrialumSharedScene?.mount?.();
