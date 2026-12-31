@@ -33,7 +33,9 @@ test('mutation merges two wallets and records per-parent memory provenance',()=>
  assert.equal(s.pets.length,1);
  const p=s.pets[0];
  assert.equal(p.id,'pet-a');
- assert.equal(p.lumiAccount.balance,350);
+ assert.equal(p.lumiAccount.balance,200);
+ assert.equal(p.lumiAccount.spent,150);
+ assert.equal(s.longplay.credits,900);
  assert.deepEqual(new Set(p.ancestry.map(x=>x.petId)),new Set(['pet-a','pet-b']));
  assert.equal(p.cognitiveMemory.ancestralMemories.length,2);
  assert.deepEqual(new Set(p.cognitiveMemory.ancestralMemories.map(x=>x.petId)),new Set(['pet-a','pet-b']));
@@ -45,8 +47,8 @@ test('mutation rejects too few parents without changing the world',()=>{
  const r=E.longplayTransform(s,['pet-a'],4);
  assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);
 });
-test('mutation with insufficient central Lumi is rejected before world changes',()=>{
- const s=makeWorld();s.longplay.credits=0;const before=JSON.stringify(s);
+test('mutation with insufficient parent Lumi is rejected before world changes',()=>{
+ const s=makeWorld();s.pets.forEach(p=>p.lumiAccount.balance=0);s.longplay.credits=900;const before=JSON.stringify(s);
  const r=E.longplayTransform(s,['pet-a','pet-b'],4);
  assert.equal(r.ok,false);assert.equal(JSON.stringify(s),before);
 });
@@ -58,13 +60,15 @@ test('Lumi day-pass prices are exactly 100, 500 and 1000',()=>{
   assert.equal(r.ok,true);assert.equal(s.longplay.credits,0);assert.equal(s.longplay.dayPasses,days);
  }
 });
-test('automatic care never lets pet needs reach zero and can use central emergency Lumi',()=>{
+test('automatic care never lets needs reach zero and never borrows central Lumi',()=>{
  const s=makeWorld(),p=s.pets[0],recipe=E.foodRecipes.find(f=>E.feedCompatible(E.SPECIES[p.species],f,p));
  assert.ok(recipe);p.satiety=0;p.energy=0;p.joy=0;p.clean=0;p.lumiAccount.balance=0;
  s.longplay.credits=500;s.foodFactory.stock[recipe.id]=0;
  E.longplayDailyCare(s,p,2);
  assert.ok(p.satiety>=12&&p.energy>=12&&p.joy>=10&&p.clean>=10);
  assert.ok(s.foodFactory.stock[recipe.id]>=0);
+ assert.equal(s.longplay.credits,500);
+ assert.equal(p.lumiAccount.balance,0);
 });
 
 test('same-biome habitat merge preserves pets and charges the Lumi treasury',()=>{
@@ -85,14 +89,18 @@ console.log('TRIALUM LUMI ECONOMY TESTS PASSED');
 
 test('supermarket purchases food into canonical warehouse and records its location',()=>{
  const s=makeWorld();s.foodFactory={stock:{}};
- assert.equal(E.lumiPurchase(s,'fruit-box',2).ok,true);assert.equal(s.foodFactory.stock.lumen,12);
+ assert.equal(E.lumiPurchase(s,'fruit-box',2,'pet-a').ok,true);
+ assert.equal(s.pets[0].lumiAccount.balance,52);
+ assert.equal(s.longplay.credits,900);assert.equal(s.foodFactory.stock.lumen,12);
  const a=global.TrialumWarehouseInventory.allocation(s,'lumen');
  assert.equal(a.stock,12);assert.equal(a.bins.rack+a.bins.cold+a.bins.packing,12);
  assert.equal(s.longplay.storeLedger.at(-1).location,'food-warehouse:cold');
 });
 test('store items move between central and pet inventory without duplication',()=>{
  const s=makeWorld();s.longplay.credits=1000;
- assert.equal(E.lumiPurchase(s,'pet-toy',2).ok,true);
+ assert.equal(E.lumiPurchase(s,'pet-toy',2,'pet-a').ok,true);
+ assert.equal(s.pets[0].lumiAccount.balance,40);
+ assert.equal(s.longplay.credits,1000);
  assert.equal(E.lumiMoveStoreItem(s,'pet-toy','pet-a',1,'assign').ok,true);
  assert.equal(s.longplay.inventory['pet-toy'],1);assert.equal(s.longplay.inventoryLocations.pets['pet-a']['pet-toy'],1);
  assert.equal(E.lumiMoveStoreItem(s,'pet-toy','pet-a',1,'return').ok,true);
@@ -103,4 +111,27 @@ test('catalog accepts validated future products and blocks duplicate IDs',()=>{
  const s=makeWorld(),item={id:'moon-pillow',name:'Moon pillow',category:'other',cost:80,image:5,storage:'Central stock'};
  assert.equal(E.lumiRegisterStoreItem(s,item).ok,true);assert.equal(E.lumiStoreItems(s).some(x=>x.id===item.id),true);
  assert.equal(E.lumiRegisterStoreItem(s,item).ok,false);
+});
+
+test('pet earnings split 30 percent to central treasury and 70 percent to the pet',()=>{
+ const s=makeWorld(),p=s.pets[0],level=E.evolutionProgress(p).level,rate=0.25;
+ const gross=Math.max(1,Math.floor((2+Math.sqrt(level)*1.35)*rate*4)),central=Math.floor(gross*0.3),pet=gross-central;
+ const beforeCentral=s.longplay.credits,beforePet=p.lumiAccount.balance;
+ E.longplayDailyCare(s,p,7);
+ assert.equal(s.longplay.credits-beforeCentral,central);
+ assert.equal(p.lumiAccount.balance-beforePet,pet);
+});
+test('central and pet wallet transfers move the exact amount without minting Lumi',()=>{
+ const s=makeWorld(),p=s.pets[0];
+ assert.equal(E.transferCentralLumiToPet(s,p.id,50).ok,true);
+ assert.equal(s.longplay.credits,850);assert.equal(p.lumiAccount.balance,150);
+ assert.equal(E.transferPetLumi(s,p.id,40).ok,true);
+ assert.equal(s.longplay.credits,890);assert.equal(p.lumiAccount.balance,110);
+});
+test('pet-scoped purchase requires a pet wallet while general stock uses the central wallet',()=>{
+ const s=makeWorld();s.longplay.credits=500;
+ assert.equal(E.lumiPurchase(s,'pet-toy',1).ok,false);
+ assert.equal(s.longplay.credits,500);
+ assert.equal(E.lumiPurchase(s,'seed-kit',1).ok,true);
+ assert.equal(s.longplay.credits,465);
 });
