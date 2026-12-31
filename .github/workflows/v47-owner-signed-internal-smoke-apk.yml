@@ -91,30 +91,45 @@ jobs:
             "-PtrialumIntegrityCloudProjectNumber=$TRIALUM_PGS_PROJECT_ID"
           )
           gradle -p android-template :app:assembleInternalBeta --no-daemon --stacktrace "${args[@]}"
-      - name: Verify package and prepare owner-signing artifact
+      - name: Sign official-package APK with an ephemeral random test key
         run: |
           set -euo pipefail
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           APK=android-template/app/build/outputs/apk/internalBeta/app-internalBeta-unsigned.apk
           test -s "$APK"
           "$AAPT" dump badging "$APK" | grep -Fq "package: name='com.trialum.ziivaiskra' versionCode='47' versionName='1.5.6'"
-          mkdir -p candidates
-          cp "$APK" candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk
-          sha256sum candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk > candidates/SHA256SUMS.txt
+          mkdir -p candidates "$RUNNER_TEMP/trialum-random-signing"
+          KEYSTORE="$RUNNER_TEMP/trialum-random-signing/test-only.p12"
+          SIGNED=candidates/Trialum-1.5.6-v47-internalBeta-RANDOM-SIGNED.apk
+          STORE_PASS="$(openssl rand -hex 32)"
+          KEY_PASS="$(openssl rand -hex 32)"
+          keytool -genkeypair -noprompt -keystore "$KEYSTORE" -storetype PKCS12 \
+            -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias trialum-v47-test \
+            -keyalg RSA -keysize 3072 -validity 30 \
+            -dname "CN=Trialum Temporary Test Signing, O=Trialum, C=MK"
+          "$APKSIGNER" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias trialum-v47-test \
+            --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" --out "$SIGNED" "$APK"
+          "$APKSIGNER" verify --verbose "$SIGNED"
+          CERT_INFO="$("$APKSIGNER" verify --print-certs "$SIGNED")"
+          printf '%s\n' "$CERT_INFO" | grep -E 'Signer #1 certificate SHA-256 digest:'
+          sha256sum "$SIGNED" > candidates/SHA256SUMS.txt
           {
             echo "package=com.trialum.ziivaiskra"
             echo "version_code=47"
             echo "version_name=1.5.6"
             echo "source_commit=$(git rev-parse HEAD)"
             echo "social_api=HTTPS endpoint supplied by the existing Trialum repository variable"
-            echo "play_games=enabled with the configured Play Games project ID"
-            echo "play_integrity=enabled with the configured Google project number; server eligibility is required for social APIs"
-            echo "signing=UNSIGNED; owner must sign locally using the same release certificate as v45/v46"
-            echo "install=only install after verifying that the signing certificate matches the current Play-installed app"
+            echo "play_games=compiled for the configured project; Play may reject sign-in for this random test certificate"
+            echo "play_integrity=compiled for the configured Google project; social verification may reject a sideloaded random-key build"
+            echo "signing=ephemeral random test key generated in GitHub Actions; private key is not uploaded or retained"
+            echo "install=uninstall any existing Play-signed app before installing; this certificate cannot update the Play-installed app"
+            echo "limitations=one-off install test only; reinstalling/updating requires a new signature and may reset local app data"
           } > candidates/BUILD-INFO.txt
+          rm -f "$KEYSTORE"
       - uses: actions/upload-artifact@v7
         with:
-          name: Trialum-1.5.6-v47-internalBeta-UNSIGNED-owner-signing-APK
+          name: Trialum-1.5.6-v47-internalBeta-RANDOM-SIGNED-test-APK
           path: candidates/
           if-no-files-found: error
           retention-days: 14
