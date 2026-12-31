@@ -184,6 +184,7 @@ async function run(){
  const scene=d.querySelector('.world');assert(scene,'Aquarium missing');
  Object.defineProperty(w,'scrollY',{configurable:true,writable:true,value:0});
  const scrollAt=y=>{w.scrollY=y;w.dispatchEvent(new w.Event('scroll'));};
+ const touchAt=(type,y)=>{const event=new w.Event(type,{bubbles:true});Object.defineProperty(event,'touches',{value:type==='touchend'||type==='touchcancel'?[]:[{clientY:y}]});d.dispatchEvent(event);};
  scene.classList.add('scene-compact');
  scrollAt(210);scrollAt(20);scrollAt(0);
  assert(scene.classList.contains('scene-compact'),'Layout-only scroll changes must preserve compact scene state');
