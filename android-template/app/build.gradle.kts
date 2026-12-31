@@ -301,7 +301,7 @@ android {
     buildFeatures { buildConfig = true }
 }
 /*
- * Reports the exact v41 internalBeta Android runtime dependency graph.
+ * Reports the exact v47 internalBeta Android runtime dependency graph.
  * This reporting plugin is build-only and is not added to the APK.
  */
 licenseReport {
@@ -311,7 +311,7 @@ licenseReport {
         com.github.jk1.license.render.JsonReportRenderer("licenses.json", false),
         com.github.jk1.license.render.InventoryHtmlReportRenderer(
             "licenses.html",
-            "Trialum v41 third-party software"
+            "Trialum 1.5.6 v47 third-party software"
         )
     )
     filters = arrayOf<com.github.jk1.license.filter.DependencyFilter>(
