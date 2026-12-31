@@ -1,0 +1,112 @@
+name: Trialum v47 owner-signable Play Services smoke APK
+
+on:
+  push:
+    branches:
+      - production/1.5.6-v47
+    paths:
+      - .github/workflows/v47-owner-signed-internal-smoke-apk.yml
+      - android-template/app/build.gradle.kts
+      - android-template/app/src/main/java/com/trialum/ziivaiskra/TrialumPlayGames.kt
+      - android-template/app/src/main/java/com/trialum/ziivaiskra/MainActivity.kt
+      - js/social.js
+      - js/play-games.js
+      - tests/social-ui.test.cjs
+      - tests/play-games.test.cjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trialum-v47-owner-signable-pgs-smoke
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TRIALUM_SOCIAL_API_URL: ${{ vars.TRIALUM_SOCIAL_API_URL }}
+      TRIALUM_FIREBASE_API_KEY: ${{ vars.TRIALUM_FIREBASE_API_KEY }}
+      TRIALUM_FIREBASE_APP_ID: ${{ vars.TRIALUM_FIREBASE_APP_ID }}
+      TRIALUM_FIREBASE_PROJECT_ID: ${{ vars.TRIALUM_FIREBASE_PROJECT_ID }}
+      TRIALUM_FIREBASE_SENDER_ID: ${{ vars.TRIALUM_FIREBASE_SENDER_ID }}
+      TRIALUM_PGS_PROJECT_ID: ${{ vars.TRIALUM_PGS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Check Friends and Play Games regression tests
+        run: |
+          set -euo pipefail
+          for file in js/*.js; do node --check "$file"; done
+          node --test tests/social-ui.test.cjs tests/play-games.test.cjs
+          npm install --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+          node --test tests/v47-english-friends-render.test.cjs
+      - name: Validate live service build settings
+        run: |
+          set -euo pipefail
+          : "${TRIALUM_SOCIAL_API_URL:?Missing TRIALUM_SOCIAL_API_URL repository variable}"
+          [[ "$TRIALUM_SOCIAL_API_URL" =~ ^https://[A-Za-z0-9.-]+(:443)?$ ]]
+          : "${TRIALUM_PGS_PROJECT_ID:?Missing TRIALUM_PGS_PROJECT_ID repository variable}"
+          [[ "$TRIALUM_PGS_PROJECT_ID" =~ ^[0-9]{6,25}$ ]]
+          : "${TRIALUM_FIREBASE_API_KEY:?Missing Firebase client API key repository variable}"
+          : "${TRIALUM_FIREBASE_APP_ID:?Missing release Firebase Android app ID repository variable}"
+          : "${TRIALUM_FIREBASE_PROJECT_ID:?Missing Firebase project ID repository variable}"
+          : "${TRIALUM_FIREBASE_SENDER_ID:?Missing Firebase sender ID repository variable}"
+      - name: Install Android SDK 36
+        run: |
+          set -euo pipefail
+          SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+      - name: Build official-package internalBeta APK with live service config
+        run: |
+          set -euo pipefail
+          args=(
+            "-PtrialumSocialApiUrl=$TRIALUM_SOCIAL_API_URL"
+            "-PtrialumFirebaseApiKey=$TRIALUM_FIREBASE_API_KEY"
+            "-PtrialumFirebaseAppId=$TRIALUM_FIREBASE_APP_ID"
+            "-PtrialumFirebaseProjectId=$TRIALUM_FIREBASE_PROJECT_ID"
+            "-PtrialumFirebaseSenderId=$TRIALUM_FIREBASE_SENDER_ID"
+            "-PtrialumPgsProjectId=$TRIALUM_PGS_PROJECT_ID"
+          )
+          gradle -p android-template :app:assembleInternalBeta --no-daemon --stacktrace "${args[@]}"
+      - name: Verify package and prepare owner-signing artifact
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          APK=android-template/app/build/outputs/apk/internalBeta/app-internalBeta-unsigned.apk
+          test -s "$APK"
+          "$AAPT" dump badging "$APK" | grep -Fq "package: name='com.trialum.ziivaiskra' versionCode='47' versionName='1.5.6'"
+          mkdir -p candidates
+          cp "$APK" candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk
+          sha256sum candidates/Trialum-1.5.6-v47-internalBeta-UNSIGNED.apk > candidates/SHA256SUMS.txt
+          {
+            echo "package=com.trialum.ziivaiskra"
+            echo "version_code=47"
+            echo "version_name=1.5.6"
+            echo "source_commit=$(git rev-parse HEAD)"
+            echo "social_api=HTTPS endpoint supplied by the existing Trialum repository variable"
+            echo "play_games=enabled with the configured Play Games project ID"
+            echo "signing=UNSIGNED; owner must sign locally using the same release certificate as v45/v46"
+            echo "install=only install after verifying that the signing certificate matches the current Play-installed app"
+          } > candidates/BUILD-INFO.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Trialum-1.5.6-v47-internalBeta-UNSIGNED-owner-signing-APK
+          path: candidates/
+          if-no-files-found: error
+          retention-days: 14
