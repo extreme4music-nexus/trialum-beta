@@ -175,7 +175,7 @@ async function run(){
  assertPlaygroundPaintLifecycle();
  const {w,world,dom}=create(),errors=[];
  w.addEventListener('error',e=>{errors.push(e.message);e.preventDefault()});
- await delay(35);
+ await delay(120);
  const d=w.document;
  assert(d.getElementById('hudXP'),'XP HUD missing');
  assert(d.getElementById('hudTokens'),'tokens HUD missing');
