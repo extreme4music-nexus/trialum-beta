@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const englishLocale=JSON.parse(fs.readFileSync(require.resolve('../locales/en.json'),'utf8'));
-const translate=value=>englishLocale.words?.[value]||value;
+const translate=value=>englishLocale.strings?.[value]||englishLocale.words?.[value]||value;
 
 test('v47 English Friends profile screen contains no untranslated Macedonian UI',async()=>{
  const dom=new JSDOM('<!doctype html><body></body>',{
