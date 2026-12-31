@@ -1,6 +1,7 @@
 package com.trialum.ziivaiskra
 
 import android.app.Activity
+import com.google.android.play.agesignals.AgeSignalsException
 import com.google.android.play.agesignals.AgeSignalsAccessRequest
 import com.google.android.play.agesignals.AgeSignalsManager
 import com.google.android.play.agesignals.AgeSignalsManagerFactory
@@ -53,8 +54,9 @@ class TrialumAgeSignals(activity: Activity, private val deliver: (JSONObject) ->
                 }
                 .addOnFailureListener { error ->
                     if (!isCurrent(requestId)) return@addOnFailureListener
-                    recordDiagnostic("age_signals.access_error", error.javaClass.simpleName)
-                    finish(requestId, false, "unavailable")
+                    val errorCode = (error as? AgeSignalsException)?.errorCode ?: -100
+                    recordDiagnostic("age_signals.access_error", errorCode.toString())
+                    finish(requestId, false, "unavailable", errorCode)
                 }
         } catch (_: Exception) {
             if (isCurrent(requestId)) {
@@ -94,8 +96,9 @@ class TrialumAgeSignals(activity: Activity, private val deliver: (JSONObject) ->
                 }
                 .addOnFailureListener { error ->
                     if (!isCurrent(requestId)) return@addOnFailureListener
-                    recordDiagnostic("age_signals.result_error", error.javaClass.simpleName)
-                    finish(requestId, false, "unavailable")
+                    val errorCode = (error as? AgeSignalsException)?.errorCode ?: -100
+                    recordDiagnostic("age_signals.result_error", errorCode.toString())
+                    finish(requestId, false, "unavailable", errorCode)
                 }
         } catch (_: Exception) {
             if (isCurrent(requestId)) {
@@ -113,12 +116,12 @@ class TrialumAgeSignals(activity: Activity, private val deliver: (JSONObject) ->
         try { TrialumDiagnostics.record(appContext, category, message) } catch (_: Exception) { }
     }
 
-    private fun finish(requestId: Long, eligible: Boolean, status: String) {
+    private fun finish(requestId: Long, eligible: Boolean, status: String, errorCode: Int? = null) {
         if (!isCurrent(requestId)) return
         adultEligible = eligible
         deliver(JSONObject()
             .put("requestId", requestId)
             .put("status", status)
-            .put("adultEligible", eligible))
+            .put("adultEligible", eligible).apply { if (errorCode != null) put("errorCode", errorCode) })
     }
 }
