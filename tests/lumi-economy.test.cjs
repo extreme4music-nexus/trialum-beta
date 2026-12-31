@@ -24,6 +24,7 @@ function makeWorld(){
  };
  s.pets=[make('pet-a','A',100,[['birth',1],['play',2]]),make('pet-b','B',250,[['birth',1],['feed',3]])];
  s.selectedPet='pet-a';
+ E.ensureLumiEconomy(s);
  return s;
 }
 test('mutation merges two wallets and records per-parent memory provenance',()=>{
@@ -97,7 +98,7 @@ test('supermarket purchases food into canonical warehouse and records its locati
  assert.equal(s.longplay.storeLedger.at(-1).location,'food-warehouse:cold');
 });
 test('store items move between central and pet inventory without duplication',()=>{
- const s=makeWorld();s.longplay.credits=1000;
+ const s=makeWorld();s.longplay.credits=1000;s.pets[0].lumiAccount.balance=200;
  assert.equal(E.lumiPurchase(s,'pet-toy',2,'pet-a').ok,true);
  assert.equal(s.pets[0].lumiAccount.balance,40);
  assert.equal(s.longplay.credits,1000);
