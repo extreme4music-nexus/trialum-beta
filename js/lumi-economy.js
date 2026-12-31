@@ -272,7 +272,8 @@ const MEDICINES=Object.freeze([
 function petDrink(s,petId){
  ensure(s);const p=s.pets.find(x=>x.id===petId);if(!p)return fail('Избери милениче.');
  if(p.actionsLeft<=0)return fail(p.name+' ги искористи своите дневни акции.');
- if(Number.isFinite(Number(p.hydration))&&Number(p.hydration)>=100)return fail(p.name+' веќе е целосно хидрирано.');
+ const hydration=Number.isFinite(Number(p.hydration))?Number(p.hydration):100;
+ if(hydration>=100)return fail(p.name+' веќе е целосно хидрирано.');
  p.waterStock=cap(p.waterStock,0,100);s.sharedWaterStock=cap(s.sharedWaterStock,0,100000);
  if(p.waterStock<1&&s.sharedWaterStock>0){
   s.sharedWaterStock--;p.waterStock++;writeLedger(s,{type:'water-transfer',petId:p.id,amount:1,source:'manual-drink'});
@@ -282,7 +283,7 @@ function petDrink(s,petId){
   p.waterStock++;
  }
  p.waterStock--;
- p.hydration=Math.min(100,(Number.isFinite(Number(p.hydration))?Number(p.hydration):100)+45);
+ p.hydration=Math.min(100,hydration+45);
  p.actionsLeft--;
  root.TrialumCognitiveMemory?.record(p,'drink',{day:s.lastDay,location:p.habitatId,source:'manual'});
  writeLedger(s,{type:'pet-drank-water',petId:p.id,amount:1,hydration:p.hydration});
