@@ -135,3 +135,12 @@ test('pet-scoped purchase requires a pet wallet while general stock uses the cen
  assert.equal(E.lumiPurchase(s,'seed-kit',1).ok,true);
  assert.equal(s.longplay.credits,465);
 });
+
+test('corrupt food catalog entry does not debit either wallet',()=>{
+ const s=makeWorld(),beforeCentral=s.longplay.credits,beforePet=s.pets[0].lumiAccount.balance;
+ s.longplay.customStoreCatalog=[{id:'broken-food',accountScope:'pet',name:'Broken food',category:'food',cost:17,recipeId:'missing-recipe',portions:1}];
+ const r=E.lumiPurchase(s,'broken-food',1,'pet-a');
+ assert.equal(r.ok,false);
+ assert.equal(s.longplay.credits,beforeCentral);
+ assert.equal(s.pets[0].lumiAccount.balance,beforePet);
+});
