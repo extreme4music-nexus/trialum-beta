@@ -288,7 +288,7 @@ async function run(){
  assert.equal(scene.hidden,false,'Initial Lab/Home screen restores the home scene');
  check('food','Лабораторија за храна');
  assert(scene.hidden,'Unrelated labs should not duplicate the full world scene');
- check('plants','Ботаничка');
+ check('plants','Расадник');
  check('notifications','Известувања');
  await w.TrialumI18n.change('en');w.TrialumI18n.translateDOM(d.body);
  assert(d.querySelector('#tabs').textContent.includes('Research'),'English navigation did not translate');
