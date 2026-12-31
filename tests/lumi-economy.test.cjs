@@ -161,5 +161,5 @@ test('manual drinking uses stored water without charging Lumi and rejects a full
 });
 test('manual drinking cannot borrow central Lumi when personal wallet is short',()=>{
  const s=makeWorld(),p=s.pets[0];p.hydration=30;p.waterStock=0;p.lumiAccount.balance=1;s.sharedWaterStock=0;s.longplay.credits=900;
- const before=JSON.stringify(s);assert.equal(E.petDrink(s,p.id).ok,false);assert.equal(JSON.stringify(s),before);
+ E.ensureLumiEconomy(s);const before=JSON.stringify(s);assert.equal(E.petDrink(s,p.id).ok,false);assert.equal(JSON.stringify(s),before);
 });
