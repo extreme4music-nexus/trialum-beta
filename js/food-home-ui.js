@@ -11,7 +11,7 @@
    E.feedCompatible(E.SPECIES[p.species],f,p)));
   const total=valid.reduce((acc,r)=>acc+r.petReserve,0);
   const disabled=away?" disabled":"";
-  return '<details class="game-accordion"><summary>🍱 Лична храна дома · '+n(total)+' порции</summary>'+
+  return '<details class="game-accordion" data-details-key="pet-food-home"><summary>🍱 Лична храна дома · '+n(total)+' порции</summary>'+
    '<p class="desc">Лабораторијата произведува. Складиштето чува. Секој миленик добива свои порции од магацинот; кога ќе се потрошат, снабди го повторно.</p>'+
    '<div class="cards">'+valid.map(r=>{
     const f=E.foodRecipes.find(f=>f.id===r.id);
