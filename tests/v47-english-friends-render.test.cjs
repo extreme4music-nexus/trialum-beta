@@ -45,7 +45,7 @@ test('English Age Signals status gives a useful Play ownership reason',async()=>
   url:'https://appassets.androidplatform.net',runScripts:'outside-only'
  });
  const w=dom.window;
- w.TrialumI18n={language:()=> 'en',t:value=>value};
+ w.TrialumI18n={language:()=> 'en',t:translate};
  w.TrialumLegal={socialAccepted:()=>true};
  w.TrialumAndroid={socialApiUrl:()=> 'https://friends.example',socialCredential:()=> '',
   ageSignalsAdultEligible:()=>false,socialForegroundActive:()=>true};
