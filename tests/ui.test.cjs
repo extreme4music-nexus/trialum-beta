@@ -179,7 +179,7 @@ async function run(){
  const d=w.document;
  assert(d.getElementById('hudXP'),'XP HUD missing');
  assert(d.getElementById('hudTokens'),'tokens HUD missing');
- assert.equal(d.querySelectorAll('.primary-game-nav>.tab').length,5,'main nav should have 5 tabs');
+ assert.equal(d.querySelectorAll('.primary-game-nav>.tab').length,6,'main nav should have 6 tabs');
  // Reproduce Samsung Android video: shrinking the aquarium changes scrollY.
  // Layout-induced scroll events must NOT re-expand or re-collapse the scene.
  const scene=d.querySelector('.world');assert(scene,'Aquarium missing');
